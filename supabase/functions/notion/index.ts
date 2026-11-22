@@ -244,8 +244,51 @@ async function siri(text: string) {
   return `已加入 ${dd.getUTCMonth() + 1}/${dd.getUTCDate()}（${WD[dd.getUTCDay()]}）：${name}${hit ? "，案件 " + hit.name : "，其他行程"}`;
 }
 
+
+// ---------- 工程日誌：每晚由 Claude 排程把「待整理」的語音回報拆成欄位 ----------
+const vh = (x: string) => { let h = 5381; for (let i = 0; i < x.length; i++) h = (h * 33 + x.charCodeAt(i)) | 0; return String(h); };
+async function vlogApi(b: any) {
+  if (b.action === "vlog-pending") {
+    const rows: any[] = (await rest("GET", "docs?col=eq.vlog&select=data")).map((x: any) => x.data);
+    const cases: any[] = (await rest("GET", "docs?col=eq.cases&select=data")).map((x: any) => x.data);
+    const nm = (c: number) => (cases.find((k) => k.id == c) || {}).name || "";
+    return { items: rows.filter((x) => x.st === "raw").map((x) => ({ id: x.id, h: vh(String(x.raw || "")), case: nm(x.c), d: x.d, raw: x.raw })) };
+  }
+  if (b.action === "vlog-parse") {
+    const res: any[] = [];
+    const s = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+    for (const it of (Array.isArray(b.items) ? b.items : []).slice(0, 100)) {
+      const got: any[] = await rest("GET", `docs?col=eq.vlog&id=eq.${encodeURIComponent(String(it.id))}&select=data`);
+      const x = got[0]?.data;
+      // 已刪除、已手動整理、或原文在這之後被改過 → 跳過，不覆蓋老闆的內容
+      if (!x) { res.push({ id: it.id, result: "deleted" }); continue; }
+      if (x.st !== "raw") { res.push({ id: it.id, result: "not_pending" }); continue; }
+      if (vh(String(x.raw || "")) !== String(it.h)) { res.push({ id: it.id, result: "changed" }); continue; }
+      const f = it.f || {};
+      x.f = { crew: s(f.crew, 200), prog: s(f.prog, 1500), issue: s(f.issue, 1500), todo: s(f.todo, 1500), stat: ["正常", "延誤", "待確認"].includes(f.stat) ? f.stat : "正常", own: f.own ? 1 : 0, ok: 0 };
+      x.st = "ai";
+      x.pa = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+      await rest("POST", "docs", { col: "vlog", id: String(x.id), data: x, updated_at: new Date().toISOString() });
+      res.push({ id: it.id, result: "ok" });
+    }
+    return { results: res };
+  }
+  if (b.action === "vlog-note") {
+    for (const it of (Array.isArray(b.items) ? b.items : []).slice(0, 100)) {
+      const got: any[] = await rest("GET", `docs?col=eq.vlog&id=eq.${encodeURIComponent(String(it.id))}&select=data`);
+      const x = got[0]?.data;
+      if (!x) continue;
+      x.np = String(it.np || "").slice(0, 300);
+      await rest("POST", "docs", { col: "vlog", id: String(x.id), data: x, updated_at: new Date().toISOString() });
+    }
+    return { ok: true };
+  }
+  return null;
+}
+
 // ---------- 經驗庫每日建議（Claude 排程任務用） ----------
 async function kbApi(b: any) {
+  if (String(b.action || "").startsWith("vlog-")) { const v = await vlogApi(b); if (v) return v; }
   const all: any[] = (await rest("GET", "docs?col=eq.kb&select=data")).map((x: any) => x.data);
   if (b.action === "list") {
     return { items: all.map((k) => ({ t: k.t, w: k.w || "", k: k.k || "", sol: String(k.sol || "").slice(0, 400), status: k.rj ? "rejected" : k.pd ? "pending" : "approved", at: k.at || "" })) };
