@@ -601,7 +601,7 @@ function vlog(){S.vlog=S.vlog||[];if(!S.cases.length)return '<span class=m>請�
 const act=S.cases.filter(c=>c.st=='施工'),pc=vlLast&&S.cases.some(c=>c.id==vlLast)?vlLast:(act[act.length-1]||S.cases[S.cases.length-1]).id;
 const L=S.vlog.filter(x=>(!vlc||x.c==vlc)&&(!vlo||(x.f&&x.f.own&&!x.f.ok))).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id),pend=S.vlog.filter(x=>x.st=='raw').length,own=S.vlog.filter(x=>x.f&&x.f.own&&!x.f.ok).length;
 return `<div class=chd><small>SITE LOG</small><h2>工程日誌・語音回報</h2></div>
-<div class=m style="margin:-8px 0 14px">點下面的輸入框，用 Typeless 或鍵盤上的麥克風直接講。每晚 21:30 Claude 會把「待整理」的回報拆成進場工班、今日進度、發現問題、待辦追蹤；你自己填過欄位的會跳過，刪掉的就不會整理。</div>
+<div class=m style="margin:-8px 0 14px">點下面的輸入框，用 Typeless 或鍵盤上的麥克風直接講。每晚 9 點多 Claude 會把「待整理」的回報拆成進場工班、今日進度、發現問題、待辦追蹤；你自己填過欄位的會跳過，刪掉的就不會整理。</div>
 <form class=p onsubmit="VLA(event)"><div class=bar><select name=c>${copts(pc)}</select><input type=date name=d value=${T}></div>
 <textarea name=raw required placeholder="例：今天泥作進場，浴室壁磚貼完，地磚明天貼。主臥窗台下方有滲水痕跡，請水電明天來看。廚房吊櫃高度跟圖面差五公分，要跟業主確認。" style="${vta}"></textarea>
 <div class=bar style="margin:8px 0 0"><button class=pri>送出回報</button><span class=m>講完直接送出，不用整理</span></div></form>
