@@ -24,7 +24,7 @@ header{position:relative;background:#1f2a33;color:#fff;padding:14px 16px 0}
 @media(max-width:640px){.htop{flex-wrap:nowrap}.brand h1{font-size:19px;letter-spacing:.12em}.brand .sub{font-size:8px;letter-spacing:.12em}.hact{gap:4px}.hb .lg{display:none}.hb{padding:4px 7px;font-size:12px}.thm button{padding:4px 6px}.hk{gap:6px}.hk button{padding:6px 7px;font-size:11px}.hk button b{font-size:18px}.hg b{font-size:18px}#hsum{margin-top:10px}#nav button{padding:8px 12px}}
 #nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px}
 #nav button{background:none;border:0;color:#9fb0bc;padding:9px 16px;font:inherit;font-size:16px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-#nav .on{color:#fff;border-color:#c9a46a}.nbg{background:#f08a6c;color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;vertical-align:2px}.kbp{border:2px dashed #c9a46a}
+#nav .on{color:#fff;border-color:#c9a46a}.mic.rec{background:#b8432f;color:#fff;border-color:#b8432f;animation:mp 1.2s infinite}@keyframes mp{50%{opacity:.6}}.nbg{background:#f08a6c;color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;vertical-align:2px}.kbp{border:2px dashed #c9a46a}
 #sub{display:flex;gap:6px;overflow-x:auto;background:#26333d;margin:0 -16px;padding:8px 16px}#sub:empty{display:none}
 #sub button{background:none;border:1px solid transparent;color:#9fb0bc;border-radius:14px;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 #sub .on{background:#1f2a33;border-color:#4fb3c0;color:#fff}
@@ -121,7 +121,7 @@ mark{background:#ffe866;color:#1f2a33;padding:0 2px;border-radius:2px}.kbsol{min
 <footer id="meter" class="m" style="max-width:1100px;margin:0 auto;padding:0 16px 24px"></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="shim.js?v=7"></script>
+<script src="shim.js?v=8"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 const D=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};let T=D(0);setInterval(()=>{const n=D(0);if(n!=T){const old=T;T=n;if(typeof cm!='undefined'&&cm==old.slice(0,7))cm=T.slice(0,7);if(typeof csel!='undefined'&&csel==old)csel=T;try{R()}catch(x){}}},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D(0)!=T){const old=T;T=D(0);if(cm==old.slice(0,7))cm=T.slice(0,7);if(csel==old)csel=T;try{R()}catch(x){}}});
@@ -455,7 +455,7 @@ return `<details class=tg ${ao[a.id]?'open':''} ontoggle="ao[${a.id}]=this.open"
 function addonPanel(c){const A=S.addons.filter(a=>a.c==c.id);
 return `<div class=p><h3>追加工程</h3><div class=m style="margin-bottom:8px">每張追加單各自計算進度，不計入原合約的工程進度。金額跟著上面的「顯示金額」開關。</div>${A.map(aUI).join('')||'<span class=m>目前沒有追加單</span>'}
 <form class=bar style="margin-top:10px" onsubmit="AA(event,${c.id})"><input name=n placeholder="追加單名稱，例如：追加一" required size=20><label>追加日期 <input type=date name=d value=${T}></label><button>新增追加單</button></form></div>`}
-const GRP=[['工程',['cal','day','vlog','plan','board','chk','mat']],['帳務',['dash','pay']],['案場',['cases','hb']],['經驗庫',['kb']]],NM=Object.assign(Object.fromEntries(NAV),{pay:'廠商請款總表'}),GL={};GRP.forEach(([g,ks])=>{GL[g]=ks[0]});
+const GRP=[['工程',['cal','day','vlog','plan','board','chk','mat']],['帳務',['dash','pay']],['案場',['cases','mtg','hb']],['經驗庫',['kb']]],NM=Object.assign(Object.fromEntries(NAV),{pay:'廠商請款總表',mtg:'業主開會紀錄'}),GL={};GRP.forEach(([g,ks])=>{GL[g]=ks[0]});
 const gof=v=>(GRP.find(([g,ks])=>ks.includes(v))||GRP[0])[0];
 function GV(k){V=k;cur=null;fin=null;R();window.scrollTo(0,0)}
 function vpTot(){let a=0;S.cases.forEach(c=>(c.vp||[]).forEach(x=>{const r=vsum(x);a+=Math.max(VN(x.t),r.a)-r.p}));return a}
@@ -468,7 +468,7 @@ return `<div class=hg>${d.getUTCMonth()+1}月${d.getUTCDate()}日 星期${wd[dow
 const THM=['light','dark','auto'];function thm(v){try{v?localStorage.setItem('thm',v):0}catch(x){}const m=v||(()=>{try{return localStorage.getItem('thm')}catch(x){return null}})()||'auto';if(m=='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;const el=$('#thm');if(el)el.innerHTML=[['light','☀','淺色'],['dark','☾','深色'],['auto','A','跟隨系統']].map(([k,i,t])=>`<button class="${k==m?'on':''}" title="${t}" onclick="thm('${k}')">${i}</button>`).join('')}
 function R(){if(!NM[V])V='cal';const g=gof(V),ks=GRP.find(x=>x[0]==g)[1];const kp=KBP().length;$('#nav').innerHTML=GRP.map(([n,k2])=>`<button class="${n==g?'on':''}" onclick="GV('${k2.includes(GL[n])?GL[n]:k2[0]}')">${n}${n=='經驗庫'&&kp?` <span class=nbg>${kp}</span>`:''}</button>`).join('');
 $('#sub').innerHTML=ks.length>1?ks.map(k=>`<button class="${k==V?'on':''}" onclick="GV('${k}')">${NM[k]}</button>`).join(''):'';GL[g]=V;
-if(S.co=='我的設計公司')S.co='永山設計';$('#co').textContent=S.co;$('#hsum').innerHTML=hsum();if(!$('#thm').innerHTML)thm();$('#main').innerHTML=({cal,plan,day,vlog,dash,board,cases,chk,mat,hb,kb,pay})[V]();$('#main').classList.toggle('wide',V=='cal')}
+if(S.co=='我的設計公司')S.co='永山設計';$('#co').textContent=S.co;$('#hsum').innerHTML=hsum();if(!$('#thm').innerHTML)thm();$('#main').innerHTML=({cal,plan,day,vlog,dash,board,cases,chk,mat,hb,kb,pay,mtg})[V]();$('#main').classList.toggle('wide',V=='cal')}
 let hc=null;
 const HBR={玄關:'ENTRANCE',客廳:'LIVING ROOM',餐廳:'DINING',廚房:'KITCHEN',主臥:'MASTER BEDROOM',次臥:'BEDROOM',書房:'STUDY',主浴:'MASTER BATH',客浴:'BATHROOM',陽台:'BALCONY'},HBI=['IH 調理爐','電視','冷氣','燈具','開關插座','對講機','電鎖','抽油煙機','瓦斯爐','烘碗機','洗碗機','冰箱','熱水器','洗衣機','烘衣機','馬桶','水龍頭','淋浴龍頭','暖風機'];
 const hbd=c=>{S.hb=S.hb||[];let d=S.hb.find(x=>x.id==c);if(!d){d={id:+c,rooms:[],gen:''};S.hb.push(d)}return d};
@@ -591,6 +591,49 @@ save();R();warn(n?'':'檔案裡的經驗都已經在經驗庫了。');if(n)setTi
 function KBOK(id){const k=S.kb.find(x=>x.id==id);if(!k)return;delete k.pd;k.at=T;save();R()}
 function KBNO(id){const k=S.kb.find(x=>x.id==id);if(!k)return;delete k.pd;k.rj=1;save();R()}
 function KBD(id){if(!confirm('刪除這則經驗？'))return;S.kb=S.kb.filter(x=>x.id!=id);save();R()}
+
+/* ---------- 業主開會紀錄（可語音輸入） ---------- */
+let mtc=0,mte=null,mtLast=0,mtq='';
+const MGF=[['pt','討論重點'],['dec','決議事項'],['chg','業主需求／變更'],['todo','待辦追蹤（誰、何時前）']];
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let SRx=null,SRon=null;
+function MIC(btn,id){const ta=document.getElementById(id);if(!ta)return;
+ if(SRx&&SRon==id){SRon=null;try{SRx.stop()}catch(x){}btn.classList.remove('rec');btn.textContent='🎤 語音輸入';return}
+ if(!SRC){warn('這個瀏覽器不支援 App 內語音。請點輸入框，改用鍵盤上的🎤麥克風（iPhone）或 Typeless 口述。');return}
+ if(SRx){try{SRx.abort()}catch(x){}}
+ const r=new SRC();r.lang='zh-TW';r.continuous=true;r.interimResults=true;SRx=r;SRon=id;let base=ta.value;
+ r.onresult=ev=>{let fin='',tmp='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;ev.results[i].isFinal?fin+=t:tmp+=t}if(fin){base=(base&&!/[\n，。、 ]$/.test(base)?base+'，':base)+fin;}ta.value=base+tmp};
+ r.onerror=ev=>{if(ev.error=='not-allowed'||ev.error=='service-not-allowed')warn('沒有麥克風權限或此模式不支援語音。請改用鍵盤上的🎤麥克風口述，或到設定允許麥克風。');};
+ r.onend=()=>{ta.value=base;if(SRon==id){try{r.start()}catch(x){SRon=null}}else{btn.classList.remove('rec');btn.textContent='🎤 語音輸入'}};
+ try{r.start();btn.classList.add('rec');btn.textContent='⏹ 停止錄音'}catch(x){SRon=null;warn('語音無法啟動：'+x.message)}}
+const micb=id=>`<button type=button class="x mic" onclick="MIC(this,'${id}')">🎤 語音輸入</button>`;
+function mtg(){S.mtg=S.mtg||[];if(!S.cases.length)return '<span class=m>請先建立案件</span>';
+const pc=mtLast&&S.cases.some(c=>c.id==mtLast)?mtLast:(S.cases.filter(c=>c.st!='完工').slice(-1)[0]||S.cases[S.cases.length-1]).id;
+const L=S.mtg.filter(x=>(!mtc||x.c==mtc)&&(!mtq||JSON.stringify(x).includes(mtq))).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
+return `<div class=chd><small>CLIENT MEETINGS</small><h2>業主開會紀錄</h2></div>
+<div class=m style="margin:-8px 0 14px">開會時按「🎤 語音輸入」直接講，或點輸入框用鍵盤麥克風口述；會後再把重點整理到欄位，可一鍵複製傳給業主確認。</div>
+<form class=p onsubmit="MGA(event)"><div class=bar><select name=c>${copts(pc)}</select><input type=date name=d value=${T}><input name=pl placeholder="地點（現場／公司／線上）" size=12><input name=who placeholder="與會人員（例：黃先生、葉小姐、木作阿德）" style="flex:1;min-width:180px"></div>
+<textarea id=mt_new name=raw placeholder="開會內容（可直接口述，不用整理）。例：業主希望主臥衣櫃改成到頂，門片改霧面白；客廳電視牆往左移 30 公分；廚房檯面要再看岩板樣品，下週三前回覆。" style="width:100%;min-height:120px;font:inherit;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:6px;padding:8px"></textarea>
+<div class=bar style="margin:8px 0 0">${micb('mt_new')}<button class=pri>儲存紀錄</button><span class=m>儲存後可再補欄位</span></div></form>
+<div class=bar><select onchange="mtc=+this.value;R()"><option value=0>全部案件</option>${copts(mtc)}</select><input placeholder="搜尋紀錄" value="${e(mtq)}" onchange="mtq=this.value;R()" style="flex:1;min-width:140px"><span class=m>共 ${L.length} 筆</span></div>
+${L.length?L.map(mcard).join(''):'<div class=m>還沒有開會紀錄</div>'}`}
+function mcard(x){const f=x.f||{},row=(k,v)=>v?`<div class=r><small class=m>${k}</small><div style="white-space:pre-wrap">${e(v)}</div></div>`:'',ta='width:100%;font:inherit;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:6px;padding:8px;margin-bottom:6px';
+const head=`<div class=cet style="flex-wrap:wrap;margin-bottom:6px"><b>${vmd(x.d)}｜${e(cn(x.c)||'（案件已刪除）')}</b><span class=m>${[x.pl,x.who].filter(Boolean).map(e).join('・')}</span></div>`;
+if(mte==x.id)return `<form class=p style="margin-bottom:10px" onsubmit="MGU(event,${x.id})">${head}<div class=bar style="margin:0 0 6px"><select name=c>${copts(x.c)}</select><input type=date name=d value=${x.d}><input name=pl value="${e(x.pl||'')}" placeholder="地點" size=10><input name=who value="${e(x.who||'')}" placeholder="與會人員" style="flex:1;min-width:150px"></div>
+<small class=m>開會內容（原文）</small><textarea id=mt_${x.id} name=raw style="${ta};min-height:110px">${e(x.raw||'')}</textarea><div class=bar style="margin:0 0 8px">${micb('mt_'+x.id)}</div>
+${MGF.map(([k,n])=>`<small class=m>${n}</small><textarea name=${k} style="${ta};min-height:54px">${e(f[k]||'')}</textarea>`).join('')}
+<div class=bar style="margin:0"><label class=m>下次開會 <input type=date name=nx value="${f.nx||''}"></label><button class=pri>儲存</button><button type=button class=x onclick="mte=null;R()">取消</button></div></form>`;
+const has=MGF.some(([k])=>f[k]);
+return `<div class=p style="margin-bottom:10px">${head}${has?MGF.map(([k,n])=>row(n,f[k])).join('')+(f.nx?row('下次開會',vmd(f.nx)):'')+`<details style="margin-top:6px"><summary class=m style="cursor:pointer">開會原文</summary><div style="white-space:pre-wrap">${e(x.raw||'')}</div></details>`:`<div style="white-space:pre-wrap">${e(x.raw||'')}</div>${f.nx?row('下次開會',vmd(f.nx)):''}`}
+<div class=bar style="margin:8px 0 0"><button class=x onclick="mte=${x.id};R()">${has?'編輯':'整理成欄位'}</button><button class=x onclick="MGC(${x.id})">📋 複製給業主</button>${f.todo?`<button class=x onclick="MGT(${x.id})">待辦加入每日任務</button>`:''}<button class=lk style="color:var(--bad)" onclick="if(confirm('刪除這筆開會紀錄？'))MGX(${x.id})">刪除</button></div></div>`}
+const MGG=id=>(S.mtg||[]).find(x=>x.id==id);
+function MGA(ev){ev.preventDefault();if(SRon){SRon=null;try{SRx.stop()}catch(x){}}const o=Object.fromEntries(new FormData(ev.target)),raw=String(o.raw||'').trim();if(!raw){warn('請先輸入或口述開會內容');return}S.mtg=S.mtg||[];mtLast=+o.c;S.mtg.push({id:Date.now(),c:+o.c,d:o.d||T,pl:o.pl.trim(),who:o.who.trim(),raw,f:{},at:new Date().toISOString()});save();R()}
+function MGU(ev,id){ev.preventDefault();if(SRon){SRon=null;try{SRx.stop()}catch(x){}}const x=MGG(id);if(!x)return;const o=Object.fromEntries(new FormData(ev.target));Object.assign(x,{c:+o.c,d:o.d||x.d,pl:o.pl.trim(),who:o.who.trim(),raw:o.raw.trim()});x.f={nx:o.nx||''};MGF.forEach(([k])=>{x.f[k]=String(o[k]||'').trim()});mte=null;save();R()}
+function MGX(id){S.mtg=(S.mtg||[]).filter(x=>x.id!=id);save();R()}
+async function MGC(id){const x=MGG(id);if(!x)return;const f=x.f||{},has=MGF.some(([k])=>f[k]);
+const txt=`【${S.co||'永山設計'}｜開會紀錄】\n案件：${cn(x.c)}\n日期：${vmd(x.d)}${x.pl?'\n地點：'+x.pl:''}${x.who?'\n與會：'+x.who:''}\n\n`+(has?MGF.filter(([k])=>f[k]).map(([k,n])=>`■ ${n.replace(/（.*）/,'')}\n${f[k]}`).join('\n\n'):x.raw)+(f.nx?`\n\n■ 下次開會：${vmd(f.nx)}`:'')+'\n\n以上內容如有出入，再麻煩告知，謝謝！';
+try{await navigator.clipboard.writeText(txt);alert('已複製，可以直接貼到 LINE 傳給業主。')}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');alert('已複製，可以直接貼到 LINE 傳給業主。')}catch(z){prompt('請手動複製：',txt)}t.remove()}}
+function MGT(id){const x=MGG(id);if(!x)return;const ls=String(x.f.todo||'').split(/\n+/).map(s=>s.replace(/^[\s\-•・\d.、)）]+/,'').trim()).filter(Boolean);if(!ls.length)return;const d=x.f.nx&&x.f.nx>=T?x.f.nx:T;
+if(!confirm(`把 ${ls.length} 項待辦加入「${cn(x.c)}」的每日任務（日期 ${vmd(d)}）？`))return;ls.forEach((n,i)=>S.tasks.push({id:Date.now()+i,c:x.c,n:n.slice(0,60),w:'',s:d,e:d,st:'todo',sub:[]}));save();alert('已加入 '+ls.length+' 項，可到日曆或每日任務查看。')}
 /* ---------- 工程日誌・語音回報 ---------- */
 let vlc=0,vlo=0,vle=null,vlf=null,vlLast=0;
 const VLS={raw:'待整理',ai:'AI 已整理',manual:'手動整理'},VLC={raw:'var(--w)',ai:'var(--a)',manual:'var(--ok)'},VLT=['正常','延誤','待確認'];
