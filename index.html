@@ -24,7 +24,7 @@ header{position:relative;background:#1f2a33;color:#fff;padding:14px 16px 0}
 @media(max-width:640px){.htop{flex-wrap:nowrap}.brand h1{font-size:19px;letter-spacing:.12em}.brand .sub{font-size:8px;letter-spacing:.12em}.hact{gap:4px}.hb .lg{display:none}.hb{padding:4px 7px;font-size:12px}.thm button{padding:4px 6px}.hk{gap:6px}.hk button{padding:6px 7px;font-size:11px}.hk button b{font-size:18px}.hg b{font-size:18px}#hsum{margin-top:10px}#nav button{padding:8px 12px}}
 #nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px}
 #nav button{background:none;border:0;color:#9fb0bc;padding:9px 16px;font:inherit;font-size:16px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-#nav .on{color:#fff;border-color:#c9a46a}.mhint{background:#c9a46a22;border:1px solid #c9a46a;border-radius:6px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.6}.mic.rec{background:#b8432f;color:#fff;border-color:#b8432f;animation:mp 1.2s infinite}@keyframes mp{50%{opacity:.6}}.nbg{background:#f08a6c;color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;vertical-align:2px}.kbp{border:2px dashed #c9a46a}
+#nav .on{color:#fff;border-color:#c9a46a}.kd{position:relative}.ksr{position:absolute;right:4px;top:2px;font-size:11px}.mhint{background:#c9a46a22;border:1px solid #c9a46a;border-radius:6px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.6}.mic.rec{background:#b8432f;color:#fff;border-color:#b8432f;animation:mp 1.2s infinite}@keyframes mp{50%{opacity:.6}}.nbg{background:#f08a6c;color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;vertical-align:2px}.kbp{border:2px dashed #c9a46a}
 #sub{display:flex;gap:6px;overflow-x:auto;background:#26333d;margin:0 -16px;padding:8px 16px}#sub:empty{display:none}
 #sub button{background:none;border:1px solid transparent;color:#9fb0bc;border-radius:14px;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 #sub .on{background:#1f2a33;border-color:#4fb3c0;color:#fff}
@@ -318,7 +318,7 @@ for(let w=0;w<wk;w++){const ws=ad(st0,w*7),we=ad(ws,6),days=Array.from({length:7
 const ts=L.filter(t=>t.s<=we&&t.e>=ws).sort((a,b)=>(a.s<b.s?-1:a.s>b.s?1:(dd(a.s,a.e)>dd(b.s,b.e)?-1:1))),lanes=[],bars=[],hid=Array(7).fill(0);
 for(const t of ts){const s=t.s<ws?0:dd(ws,t.s),e2=t.e>we?6:dd(ws,t.e);let l=0;while(lanes[l]&&lanes[l].some(([a,b])=>!(e2<a||s>b)))l++;(lanes[l]=lanes[l]||[]).push([s,e2]);
 if(l<NL)bars.push(`<div class="kb ${t.st=='done'?'done':''} ${t.s<ws?'cl':''} ${t.e>we?'cr':''}" style="grid-column:${s+1}/${e2+2};grid-row:${l+2};background:${bg(t)};color:${tc(bg(t))}" title="${t.nv?'Notion 行程':e(cn(t.c))}｜${ST[t.st]}｜${e(t.n)}　${t.s} ~ ${t.e}" onclick="event.stopPropagation();GOT(event,'${t.id}','${t.np||''}','${days[s]}',${e2-s+1})">${SI[t.st]} ${e(t.n)}</div>`);else for(let i=s;i<=e2;i++)hid[i]++}
-weeks+=`<div class=cwk>${days.map((d,i)=>`<div class="kd ${d.slice(0,7)!=cm?'o':''} ${d==csel?'sel':''} ${i>=5||HOL(d)?'sun':''} ${HOL(d)?'hol':''}" style="grid-column:${i+1}" onclick="csel='${d}';ced=null;${d.slice(0,7)!=cm?`cm='${d.slice(0,7)}';`:''}R()"><span class="kn ${d==T?'tdy':''}">${+d.slice(8)}</span>${HOL(d)?`<small class=khol>${HOL(d)}</small>`:''}</div>`).join('')}${bars.join('')}${hid.map((n,i)=>n?`<small class=cmore style="grid-column:${i+1}">+${n}</small>`:'').join('')}</div>`}
+weeks+=`<div class=cwk>${days.map((d,i)=>`<div class="kd ${d.slice(0,7)!=cm?'o':''} ${d==csel?'sel':''} ${i>=5||HOL(d)?'sun':''} ${HOL(d)?'hol':''}" style="grid-column:${i+1}" onclick="csel='${d}';ced=null;${d.slice(0,7)!=cm?`cm='${d.slice(0,7)}';`:''}R()"><span class="kn ${d==T?'tdy':''}">${+d.slice(8)}</span>${(S.vlog||[]).some(x=>x.d==d&&(!cfl||x.c==cfl))?'<small class=ksr title="有現場紀錄">📝</small>':''}${HOL(d)?`<small class=khol>${HOL(d)}</small>`:''}</div>`).join('')}${bars.join('')}${hid.map((n,i)=>n?`<small class=cmore style="grid-column:${i+1}">+${n}</small>`:'').join('')}</div>`}
 const sd=on(csel),dt=new Date(csel+'T00:00:00Z');
 return `<div class=chd><small>CALENDAR</small><h2>行程日曆</h2></div>
 <div class=cly><div>
@@ -333,7 +333,7 @@ ${sd.map(t=>{const k=t.nv?`'${t.id}'`:t.id,dr=t.s==t.e?'單日':t.s.slice(5).rep
 ${ced==k?`<div class=bar style="margin:6px 0 0"><input type=date value="${t.s}" onchange="${t.nv?`NTD('${t.np}','s',this.value)`:`TD(${t.id},'s',this.value)`}"> ~ <input type=date value="${t.e}" onchange="${t.nv?`NTD('${t.np}','e',this.value)`:`TD(${t.id},'e',this.value)`}"></div>`:''}</div>`}).join('')||'<div class=m style="padding:12px 0">這一天沒有安排</div>'}
 <form class=cadd onsubmit="CA(event)"><input name=n placeholder="新增安排，例如：泥作打底" required>
 <label class=m>連續到（選填）<input type=date name=e min="${csel}"></label>
-<div class=cr2><select name=c>${copts(cfl)}${NS.on?'<option value=n>📅 其他行程（只放 Notion）</option>':''}</select>${tsel('w','','onchange="TNF(this)"')}</div><button>加入 ${csel.slice(5).replace('-','/')}</button></form></aside></div>`}
+<div class=cr2><select name=c>${copts(cfl)}${NS.on?'<option value=n>📅 其他行程（只放 Notion）</option>':''}</select>${tsel('w','','onchange="TNF(this)"')}</div><button>加入 ${csel.slice(5).replace('-','/')}</button></form>${srUI()}</aside></div>`}
 let showAmt=false,qo={};
 const qg=id=>S.qgroups.find(g=>g.id==id),qsum=c=>{const g=S.qgroups.filter(x=>x.c==c.id),sm=a=>a.reduce((t,i)=>t+i.a,0),tot=g.reduce((a,x)=>a+sm(x.items),0),dn=g.reduce((a,x)=>a+sm(x.items.filter(i=>i.done)),0);return{g,tot,dn,p:tot?dn/tot:null}},
 msum=c=>{const b=S.branches.filter(x=>x.c==c.id),n=b.reduce((a,x)=>a+x.items.length,0),d=b.reduce((a,x)=>a+x.items.filter(i=>i.done).length,0);return n?d/n:null};
@@ -640,9 +640,33 @@ const txt=`【${S.co||'永山設計'}｜開會紀錄】\n案件：${cn(x.c)}\n�
 try{await navigator.clipboard.writeText(txt);alert('已複製，可以直接貼到 LINE 傳給業主。')}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');alert('已複製，可以直接貼到 LINE 傳給業主。')}catch(z){prompt('請手動複製：',txt)}t.remove()}}
 function MGT(id){const x=MGG(id);if(!x)return;const ls=String(x.f.todo||'').split(/\n+/).map(s=>s.replace(/^[\s\-•・\d.、)）]+/,'').trim()).filter(Boolean);if(!ls.length)return;const d=x.f.nx&&x.f.nx>=T?x.f.nx:T;
 if(!confirm(`把 ${ls.length} 項待辦加入「${cn(x.c)}」的每日任務（日期 ${vmd(d)}）？`))return;ls.forEach((n,i)=>S.tasks.push({id:Date.now()+i,c:x.c,n:n.slice(0,60),w:'',s:d,e:d,st:'todo',sub:[]}));save();alert('已加入 '+ls.length+' 項，可到日曆或每日任務查看。')}
+
+/* ---------- 現場紀錄：口述後立即自動歸類（規則式，之後可手動調整） ---------- */
+const SRW=['拆除','保護','泥作','水電','木作','油漆','系統櫃','廚具','冷氣','空調','鋁窗','窗框','玻璃','鐵件','石材','磁磚','地板','燈具','衛浴','窗簾','壁紙','清潔','弱電','防水','輕隔間','門片','五金','家電'];
+function SRP(raw){const isI=/滲水|漏水|裂|破損|破了|刮傷|歪|不平|不對|錯誤|做錯|問題|異常|瑕疵|空心|膨|發霉|潮濕|噪音|壞|短少|缺料|沒到|不夠|落差|不符|差[一二三四五六七八九十兩半\d]|偏|鬆動|脫落|沒對齊|延誤|來不及|延後|晚了|卡住|停工/,
+isO=/(業主|屋主|客戶|老闆娘|太太|先生|小姐).{0,12}(確認|決定|選|同意|回覆|看|挑)|(確認|詢問|問).{0,6}(業主|屋主|客戶)/,
+isD=/要|請|需要|記得|明天|後天|下週|下禮拜|下次|改天|之後|再來|安排|通知|聯絡|確認|追蹤|補|訂|下單|叫貨|約/,
+isL=/延誤|來不及|延後|晚了|拖|卡住|停工/,
+cat=c=>isO.test(c)?3:isI.test(c)?2:(isD.test(c)&&!/完成|做完|貼完|已經|已/.test(c))?1:0;
+const segs=[];String(raw||'').replace(/\r/g,'').split(/[。！？!?；;\n]+/).forEach(sn=>{sn.split(/[，,]/).map(x=>x.trim()).filter(Boolean).forEach(pt=>{const k=cat(pt),last=segs[segs.length-1];
+ if(last&&last.sn==sn&&pt.length<=9&&/^(要|需|請|再|並|順便|記得|但|可是|所以|然後|麻煩)/.test(pt)){last.t+='，'+pt;if(k==1||k==3)last.d=1;last.k=Math.max(last.k,k)}else segs.push({sn,t:pt,k})})});
+const P=[],I=[],D=[],crew=new Set();let own=0,late=0;
+for(const g of segs){if(isL.test(g.t))late=1;if(g.k==3){own=1;D.push(g.t);if(isI.test(g.t))I.push(g.t)}else if(g.k==2){I.push(g.t);if(g.d)D.push(g.t)}else if(g.k==1)D.push(g.t);else{P.push(g.t);SRW.forEach(w=>{if(g.t.includes(w))crew.add(w)})}}
+const li=a=>a.length>1?a.map((x,i)=>(i+1)+'. '+x).join('\n'):(a[0]||'');
+return{crew:[...crew].join('、'),prog:li(P),issue:li(I),todo:li(D),stat:late?'延誤':own?'待確認':'正常',own,ok:0}}
+function SRA(ev){ev.preventDefault();if(SRon){SRon=null;try{SRx.stop()}catch(x){}}const o=Object.fromEntries(new FormData(ev.target)),raw=String(o.raw||'').trim();if(!raw){warn('請先輸入或口述現場狀況');return}
+S.vlog=S.vlog||[];vlLast=+o.c;const id=Date.now();S.vlog.push({id,c:+o.c,d:csel,raw,at:new Date().toISOString(),st:'auto',f:SRP(raw)});srOpen=id;save();R()}
+let srOpen=null;
+function srUI(){const L=(S.vlog||[]).filter(x=>x.d==csel&&(!cfl||x.c==cfl)).sort((a,b)=>b.id-a.id),pc=cfl||vlLast||((S.cases.filter(c=>c.st=='施工').slice(-1)[0]||S.cases[S.cases.length-1])||{}).id;
+const row=(k,v)=>v?`<div style="margin-top:4px"><small class=m>${k}</small><div style="white-space:pre-wrap;font-size:14px">${e(v)}</div></div>`:'';
+return `<div class=srx><h4 style="margin:14px 0 6px">📝 現場紀錄${L.length?` <small class=m>${L.length} 筆</small>`:''}</h4>
+${L.map(x=>{const f=x.f||{},op=srOpen==x.id;return `<div class=cev style="border-color:var(--a)"><div class=cet><b style="cursor:pointer" onclick="srOpen=${op?'null':x.id};R()">${op?'▾':'▸'} ${e(cn(x.c)||'（案件已刪除）')}</b><span>${vchip(VLS[x.st]||'',VLC[x.st]||'var(--m)')}${f.stat&&f.stat!='正常'?vchip(e(f.stat),f.stat=='延誤'?'var(--bad)':'var(--w)'):''}</span></div>
+${op?(x.st=='raw'?`<div style="white-space:pre-wrap;font-size:14px">${e(x.raw)}</div>`:row('進場工班',f.crew)+row('今日進度',f.prog)+row('發現問題',f.issue)+row('待辦追蹤'+(f.own?'（含需業主確認）':''),f.todo))+`<div class=bar style="margin:6px 0 0"><button class=lk onclick="vlf=${x.id};vle=null;vlc=0;GV('vlog')">修改歸類</button><button class=lk onclick="vle=${x.id};vlf=null;vlc=0;GV('vlog')">改原文</button></div>`:`<div class=m style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e(x.raw)}</div>`}</div>`}).join('')}
+<form class=cadd onsubmit="SRA(event)"><select name=c>${copts(pc)}</select><textarea id=sr_new name=raw placeholder="口述今天現場狀況，例：泥作進場貼浴室壁磚，地磚明天貼。主臥窗台有滲水痕跡，請水電明天來看。廚房吊櫃高度要跟業主確認。" style="width:100%;min-height:90px;font:inherit;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:6px;padding:8px"></textarea>
+<div class=bar style="margin:6px 0 0">${micb('sr_new')}<button>儲存並自動整理</button></div></form></div>`}
 /* ---------- 工程日誌・語音回報 ---------- */
 let vlc=0,vlo=0,vle=null,vlf=null,vlLast=0;
-const VLS={raw:'待整理',ai:'AI 已整理',manual:'手動整理'},VLC={raw:'var(--w)',ai:'var(--a)',manual:'var(--ok)'},VLT=['正常','延誤','待確認'];
+const VLS={raw:'待整理',ai:'AI 已整理',auto:'自動整理',manual:'手動整理'},VLC={raw:'var(--w)',ai:'var(--a)',auto:'var(--a)',manual:'var(--ok)'},VLT=['正常','延誤','待確認'];
 const vmd=d=>{const w=new Date(d+'T00:00:00Z').getUTCDay();return +d.slice(5,7)+'/'+(+d.slice(8))+'（'+'日一二三四五六'[w]+'）'};
 const vchip=(t,c)=>`<span style="display:inline-block;border:1px solid ${c};color:${c};border-radius:10px;font-size:12px;padding:0 8px;margin-left:6px;white-space:nowrap">${t}</span>`;
 const vta='width:100%;min-height:96px;font:inherit;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:6px;padding:8px';
@@ -668,7 +692,7 @@ return `<div class=p style="margin-bottom:10px"><div class=cet style="flex-wrap:
 ${busy?'':`<div class=bar style="margin:8px 0 0">${f.own&&!f.ok?`<button class=x onclick="VLOK(${x.id})">業主已確認</button>`:''}<button class=lk onclick="vle=${x.id};vlf=null;R()">改原文</button><button class=lk onclick="vlf=${x.id};vle=null;R()">${x.st=='raw'?'自己填欄位':'修改欄位'}</button><button class=lk style="color:var(--bad)" onclick="if(confirm('刪除這筆回報？刪除後今晚不會整理。'))VLX(${x.id})">刪除</button></div>`}</div>`}
 const VLG=id=>(S.vlog||[]).find(x=>x.id==id);
 function VLA(ev){ev.preventDefault();const o=Object.fromEntries(new FormData(ev.target)),raw=String(o.raw||'').trim();if(!raw)return;S.vlog=S.vlog||[];vlLast=+o.c;S.vlog.push({id:Date.now(),c:+o.c,d:o.d||T,raw,at:new Date().toISOString(),st:'raw'});save();R()}
-function VLR(id){const x=VLG(id),el=document.getElementById('vlr_'+id);if(!x||!el)return;const v=el.value.trim();if(!v)return;if(v!=x.raw){x.raw=v;if(x.st=='ai')x.st='raw'}vle=null;save();R()}
+function VLR(id){const x=VLG(id),el=document.getElementById('vlr_'+id);if(!x||!el)return;const v=el.value.trim();if(!v)return;if(v!=x.raw){x.raw=v;if(x.st=='ai')x.st='raw';if(x.st=='auto')x.f=SRP(v)}vle=null;save();R()}
 function VLF(ev,id){ev.preventDefault();const x=VLG(id);if(!x)return;const o=Object.fromEntries(new FormData(ev.target));x.f={crew:o.crew.trim(),prog:o.prog.trim(),issue:o.issue.trim(),todo:o.todo.trim(),stat:o.stat,own:o.own?1:0,ok:(x.f&&x.f.ok)||0};x.st='manual';vlf=null;save();R()}
 function VLOK(id){const x=VLG(id);if(x&&x.f){x.f.ok=1;save();R()}}
 function VLX(id){S.vlog=(S.vlog||[]).filter(x=>x.id!=id);save();R()}
