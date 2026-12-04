@@ -24,7 +24,7 @@ header{position:relative;background:#1f2a33;color:#fff;padding:14px 16px 0}
 @media(max-width:640px){.htop{flex-wrap:nowrap}.brand h1{font-size:19px;letter-spacing:.12em}.brand .sub{font-size:8px;letter-spacing:.12em}.hact{gap:4px}.hb .lg{display:none}.hb{padding:4px 7px;font-size:12px}.thm button{padding:4px 6px}.hk{gap:6px}.hk button{padding:6px 7px;font-size:11px}.hk button b{font-size:18px}.hg b{font-size:18px}#hsum{margin-top:10px}#nav button{padding:8px 12px}}
 #nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px}
 #nav button{background:none;border:0;color:#9fb0bc;padding:9px 16px;font:inherit;font-size:16px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-#nav .on{color:#fff;border-color:#c9a46a}.mic.rec{background:#b8432f;color:#fff;border-color:#b8432f;animation:mp 1.2s infinite}@keyframes mp{50%{opacity:.6}}.nbg{background:#f08a6c;color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;vertical-align:2px}.kbp{border:2px dashed #c9a46a}
+#nav .on{color:#fff;border-color:#c9a46a}.mhint{background:#c9a46a22;border:1px solid #c9a46a;border-radius:6px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.6}.mic.rec{background:#b8432f;color:#fff;border-color:#b8432f;animation:mp 1.2s infinite}@keyframes mp{50%{opacity:.6}}.nbg{background:#f08a6c;color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;vertical-align:2px}.kbp{border:2px dashed #c9a46a}
 #sub{display:flex;gap:6px;overflow-x:auto;background:#26333d;margin:0 -16px;padding:8px 16px}#sub:empty{display:none}
 #sub button{background:none;border:1px solid transparent;color:#9fb0bc;border-radius:14px;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 #sub .on{background:#1f2a33;border-color:#4fb3c0;color:#fff}
@@ -596,15 +596,21 @@ function KBD(id){if(!confirm('刪除這則經驗？'))return;S.kb=S.kb.filter(x=
 let mtc=0,mte=null,mtLast=0,mtq='';
 const MGF=[['pt','討論重點'],['dec','決議事項'],['chg','業主需求／變更'],['todo','待辦追蹤（誰、何時前）']];
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let SRx=null,SRon=null;
+const IOSAPP=/iPhone|iPad|iPod/.test(navigator.userAgent)&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
+let SRbad=(()=>{try{return localStorage.getItem('srbad')=='1'}catch(x){return false}})();
+function KBMIC(ta,why){ta.focus();const n=ta.value.length;try{ta.setSelectionRange(n,n)}catch(x){}let h=ta.parentNode.querySelector('.mhint');if(!h){h=document.createElement('div');h.className='mhint';ta.insertAdjacentElement('afterend',h)}
+h.innerHTML='🎤 請點<b>鍵盤右下角（或空白鍵旁）的麥克風</b>開始口述，講完再點一次停止。'+(why?'<br><small>'+why+'</small>':'');clearTimeout(h._t);h._t=setTimeout(()=>h.remove(),15000)}
 function MIC(btn,id){const ta=document.getElementById(id);if(!ta)return;
  if(SRx&&SRon==id){SRon=null;try{SRx.stop()}catch(x){}btn.classList.remove('rec');btn.textContent='🎤 語音輸入';return}
- if(!SRC){warn('這個瀏覽器不支援 App 內語音。請點輸入框，改用鍵盤上的🎤麥克風（iPhone）或 Typeless 口述。');return}
+ if(!SRC||IOSAPP||SRbad){KBMIC(ta,IOSAPP?'iPhone 主畫面 App 不支援網頁直接錄音，改用鍵盤口述，效果一樣。':!SRC?'這個瀏覽器不支援 App 內錄音，改用鍵盤口述。':'');return}
  if(SRx){try{SRx.abort()}catch(x){}}
- const r=new SRC();r.lang='zh-TW';r.continuous=true;r.interimResults=true;SRx=r;SRon=id;let base=ta.value;
- r.onresult=ev=>{let fin='',tmp='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;ev.results[i].isFinal?fin+=t:tmp+=t}if(fin){base=(base&&!/[\n，。、 ]$/.test(base)?base+'，':base)+fin;}ta.value=base+tmp};
- r.onerror=ev=>{if(ev.error=='not-allowed'||ev.error=='service-not-allowed')warn('沒有麥克風權限或此模式不支援語音。請改用鍵盤上的🎤麥克風口述，或到設定允許麥克風。');};
+ const r=new SRC();r.lang='zh-TW';r.continuous=true;r.interimResults=true;SRx=r;SRon=id;let base=ta.value,got=false;
+ r.onresult=ev=>{got=true;let fin='',tmp='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;ev.results[i].isFinal?fin+=t:tmp+=t}if(fin){base=(base&&!/[\n，。、 ]$/.test(base)?base+'，':base)+fin;}ta.value=base+tmp};
+ r.onerror=ev=>{if(ev.error=='no-speech'||ev.error=='aborted')return;SRon=null;btn.classList.remove('rec');btn.textContent='🎤 語音輸入';
+  if(!got){SRbad=true;try{localStorage.setItem('srbad','1')}catch(x){}}
+  KBMIC(ta,ev.error=='not-allowed'?'App 沒有麥克風權限（可到手機設定 → Safari → 麥克風 允許），先改用鍵盤口述。':'App 內錄音無法使用（'+ev.error+'），改用鍵盤口述，之後按🎤會直接帶你到鍵盤。')};
  r.onend=()=>{ta.value=base;if(SRon==id){try{r.start()}catch(x){SRon=null}}else{btn.classList.remove('rec');btn.textContent='🎤 語音輸入'}};
- try{r.start();btn.classList.add('rec');btn.textContent='⏹ 停止錄音'}catch(x){SRon=null;warn('語音無法啟動：'+x.message)}}
+ try{r.start();btn.classList.add('rec');btn.textContent='⏹ 停止錄音'}catch(x){SRon=null;KBMIC(ta,'App 內錄音無法啟動，改用鍵盤口述。')}}
 const micb=id=>`<button type=button class="x mic" onclick="MIC(this,'${id}')">🎤 語音輸入</button>`;
 function mtg(){S.mtg=S.mtg||[];if(!S.cases.length)return '<span class=m>請先建立案件</span>';
 const pc=mtLast&&S.cases.some(c=>c.id==mtLast)?mtLast:(S.cases.filter(c=>c.st!='完工').slice(-1)[0]||S.cases[S.cases.length-1]).id;
