@@ -422,8 +422,24 @@ Deno.serve(async (req) => {
     if (!want || sk !== want) return new Response("密碼不正確，請檢查捷徑設定。", { status: 401 });
     try {
       SCHEMA = null;
-      const b = await req.json().catch(() => ({}));
-      return new Response(await siri(b.text), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      // 捷徑送來的格式不一定：JSON、表單或純文字都接受；欄位名稱大小寫不拘
+      const ct = req.headers.get("content-type") || "", raw = await req.text();
+      let said = "";
+      try {
+        const b = JSON.parse(raw);
+        if (typeof b === "string") said = b;
+        else if (b && typeof b === "object") {
+          const k = Object.keys(b).find((x) => x.trim().toLowerCase() === "text");
+          const v = k ? b[k] : Object.values(b).find((x) => typeof x === "string");
+          said = typeof v === "string" ? v : v && typeof v === "object" ? String(v.text || v.string || v.value || "") : String(v ?? "");
+        }
+      } catch (_) {
+        if (/x-www-form-urlencoded/.test(ct)) said = new URLSearchParams(raw).get("text") || "";
+        else if (/multipart/.test(ct)) { const m = raw.match(/name="text"\r?\n\r?\n([\s\S]*?)\r?\n--/); said = m ? m[1] : ""; }
+        else said = raw;
+      }
+      console.log("siri", ct, "len", raw.length, "said", said.length);
+      return new Response(await siri(said), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
     } catch (x) { return new Response("新增失敗：" + String((x as Error).message || x).slice(0, 150), { status: 500 }); }
   }
   try {
