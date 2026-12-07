@@ -311,7 +311,8 @@ async function kbApi(b: any) {
 }
 
 // ---------- 常用商品：貼網址自動抓商品資料 ----------
-const ent = (x: string) => x.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&#8217;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)));
+const NE: Record<string, string> = { Oslash: "Ø", oslash: "ø", deg: "°", times: "×", plusmn: "±", sup2: "²", sup3: "³", middot: "·", hellip: "…", mdash: "—", ndash: "–", le: "≤", ge: "≥", micro: "µ", copy: "©", reg: "®", trade: "™" };
+const ent = (x: string) => x.replace(/&([A-Za-z]+\d?);/g, (m, k) => NE[k] ?? m).replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&#8217;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)));
 const txt = (h: string) => ent(h.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ")).replace(/[ \t ]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
 async function scrape(url: string) {
   let u: URL;
@@ -340,7 +341,20 @@ async function scrape(url: string) {
     } catch (_) { /* */ }
   }
   out.n = out.n || meta("og:title") || txt((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "") || txt((html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || "");
-  out.img = out.img || meta("og:image");
+  out.img = out.img || meta("og:image") || meta("twitter:image");
+  if (!out.img) {
+    // 沒有 og:image 時，從網頁圖片挑第一張像商品圖的（略過 logo、分享鈕、縮圖）
+    const bad = /logo|icon|share|banner|btn|button|arrow|social|facebook|line|qr|loading|blank|sprite|avatar|flag|pixel|spacer|\.svg|\.gif/i;
+    const cand: string[] = [];
+    for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+      const t = m[0], src = (t.match(/\b(?:data-src|data-lazy-src|data-original|src)=["']([^"']+)["']/i) || [])[1] || "";
+      if (!src || src.startsWith("data:") || bad.test(src)) continue;
+      const w = +((t.match(/\bwidth=["']?(\d+)/i) || [])[1] || 0);
+      if (w && w < 150) continue;
+      cand.push(src);
+    }
+    out.img = cand.find((x) => /upload|product|goods|item|media|pic|photo|wp-content/i.test(x) && !/\/t_|thumb|_s\./i.test(x)) || cand[0] || "";
+  }
   out.ds = out.ds || meta("og:description") || meta("description");
   if (!out.pr) { const pm = html.match(/class=["'][^"']*(?:price|amount)[^"']*["'][^>]*>([\s\S]{0,300}?)<\/(?:p|span|div)>/i); const t = pm ? txt(pm[1]) : ""; if (/\d/.test(t)) out.pr = t.replace(/\s+/g, " ").slice(0, 60); }
   // 規格表：th/td 或 兩欄 td
