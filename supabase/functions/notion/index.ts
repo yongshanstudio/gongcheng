@@ -310,6 +310,54 @@ async function kbApi(b: any) {
   throw new TE("tool_error", "unknown action");
 }
 
+// ---------- 常用商品：貼網址自動抓商品資料 ----------
+const ent = (x: string) => x.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&#8217;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)));
+const txt = (h: string) => ent(h.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, " ")).replace(/[ \t ]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+async function scrape(url: string) {
+  let u: URL;
+  try { u = new URL(String(url || "").trim()); } catch (_) { throw new TE("tool_error", "網址格式不正確"); }
+  if (!/^https?:$/.test(u.protocol) || /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|\[|0\.)/.test(u.hostname) || /supabase\.co$/.test(u.hostname)) throw new TE("tool_error", "這個網址無法讀取");
+  const r = await fetch(u.toString(), { redirect: "follow", headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36", "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.6" } });
+  if (!r.ok) throw new TE("tool_error", "網站回應 " + r.status + "，無法讀取");
+  const html = (await r.text()).slice(0, 1500000);
+  const meta = (k: string) => { const m = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*content=["']([^"']*)["']`, "i")) || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${k}["']`, "i")); return m ? ent(m[1]).trim() : ""; };
+  const out: Record<string, string> = { url: u.toString() };
+  // JSON-LD Product
+  for (const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const j = JSON.parse(m[1]); const arr = ([] as any[]).concat(j["@graph"] || j);
+      const p = arr.find((x) => x && /Product/.test(String(x["@type"])));
+      if (p) {
+        out.n = out.n || String(p.name || "");
+        out.br = out.br || String((p.brand && (p.brand.name || p.brand)) || "");
+        out.md = out.md || String(p.sku || p.mpn || p.model || "");
+        const img = Array.isArray(p.image) ? p.image[0] : p.image; out.img = out.img || String((img && (img.url || img)) || "");
+        const of = ([] as any[]).concat(p.offers || [])[0] || {};
+        const lo = of.lowPrice || of.price, hi = of.highPrice;
+        if (lo) out.pr = "NT$" + Number(lo).toLocaleString() + (hi && hi != lo ? "–" + Number(hi).toLocaleString() : "");
+        if (p.description) out.ds = txt(String(p.description)).slice(0, 600);
+      }
+    } catch (_) { /* */ }
+  }
+  out.n = out.n || meta("og:title") || txt((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "") || txt((html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || "");
+  out.img = out.img || meta("og:image");
+  out.ds = out.ds || meta("og:description") || meta("description");
+  if (!out.pr) { const pm = html.match(/class=["'][^"']*(?:price|amount)[^"']*["'][^>]*>([\s\S]{0,300}?)<\/(?:p|span|div)>/i); const t = pm ? txt(pm[1]) : ""; if (/\d/.test(t)) out.pr = t.replace(/\s+/g, " ").slice(0, 60); }
+  // 規格表：th/td 或 兩欄 td
+  const rows: string[] = []; const seen = new Set<string>();
+  for (const m of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
+    const cells = [...m[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi)].map((c) => txt(c[1]).replace(/\n/g, " ")).filter(Boolean);
+    if (cells.length >= 2 && cells.join("").length < 300) { const line = cells.length == 2 ? cells[0] + "：" + cells[1] : cells.join("｜"); if (!seen.has(line)) { seen.add(line); rows.push(line); } }
+    if (rows.length >= 40) break;
+  }
+  for (const m of html.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/gi)) { const line = txt(m[1]) + "：" + txt(m[2]); if (line.length < 200 && !seen.has(line)) { seen.add(line); rows.push(line); } if (rows.length >= 40) break; }
+  out.sp = rows.join("\n");
+  if (out.img) { try { out.img = new URL(out.img, u).toString(); } catch (_) { /* */ } }
+  out.site = meta("og:site_name") || u.hostname;
+  for (const k of Object.keys(out)) out[k] = String(out[k] || "").slice(0, k == "sp" ? 3000 : 800);
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const kk = req.headers.get("x-kb-key");
@@ -334,10 +382,11 @@ Deno.serve(async (req) => {
     const u = await fetch(SB_URL + "/auth/v1/user", { headers: { Authorization: auth, apikey: SB_KEY } });
     const user = u.ok ? await u.json() : null;
     if (!user || user.email !== OWNER) return out({ ok: false, code: "unauthorized", message: "請重新登入 App。" }, 401);
+    const { tool, input } = await req.json();
+    if (tool === "scrape-url") return out({ ok: true, payload: await scrape((input || {}).url) });
     TOKEN = Deno.env.get("NOTION_TOKEN") || "";
     if (!TOKEN) return out({ ok: false, code: "no_token", message: "Supabase 還沒設定 NOTION_TOKEN。" });
     SCHEMA = null;
-    const { tool, input } = await req.json();
     return out({ ok: true, payload: await run(tool, input || {}) });
   } catch (x) {
     const e = x as TE;

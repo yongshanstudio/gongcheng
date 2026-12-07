@@ -594,7 +594,7 @@ function KBD(id){if(!confirm('刪除這則經驗？'))return;S.kb=S.kb.filter(x=
 
 
 /* ---------- 常用商品 ---------- */
-let pdq='',pdc='',pde=null,pdo=null;
+let pdq='',pdc='',pde=null,pdo=null,pdPre={};
 const PDC=['燈具','開關插座','五金','衛浴','廚具設備','磁磚石材','板材木皮','塗料','地板','窗簾壁紙','家電','其他'];
 const PDSEED=[{sid:'wei-pd0020',cat:'燈具',n:'GT 泛光 SMD 筒燈（嵌燈）',br:'WEI 智慧光源',md:'GT-PD002075 / 095 / 120 / 155',
 sp:'GT-PD002075：75×41mm，9W\nGT-PD002095：95×51mm，12W\nGT-PD002120：120×68mm，15W\nGT-PD002155：155×74mm，20W\n輸入電壓 AC110–220V・三段色溫切換・演色性 Ra>90・光束角 60°\n（開孔尺寸、流明、防水等級官網未列，下單前向廠商確認）',
@@ -605,9 +605,10 @@ function pdImg(x){const u=x.img||'';return u?(/^[0-9a-f]{32}$/.test(u)?ps(u):u):
 function prod(){pdSeed();const L=(S.prod||[]).filter(x=>(!pdc||x.cat==pdc)&&(!pdq||JSON.stringify(x).toLowerCase().includes(pdq.toLowerCase()))).sort((a,b)=>(b.star||0)-(a.star||0)||a.cat.localeCompare(b.cat)||b.id-a.id),cnt={};(S.prod||[]).forEach(x=>cnt[x.cat]=(cnt[x.cat]||0)+1);
 return `<div class=chd><small>PRODUCTS</small><h2>常用商品</h2></div>
 <div class=m style="margin:-8px 0 12px">常用的燈具、五金、建材都放這裡：規格、價格、廠商聯絡方式一次找到。可以搜尋型號、品牌或規格。</div>
-<div class=bar><input placeholder="搜尋商品、型號、品牌、規格…" value="${e(pdq)}" oninput="pdq=this.value;clearTimeout(window._pq);window._pq=setTimeout(()=>{R();const i=document.querySelector('#main input');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},300)" style="flex:1;min-width:180px"><button class=pri onclick="pde='new';R()">＋ 新增商品</button></div>
+<div class=bar><input placeholder="搜尋商品、型號、品牌、規格…" value="${e(pdq)}" oninput="pdq=this.value;clearTimeout(window._pq);window._pq=setTimeout(()=>{R();const i=document.querySelector('#main input');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},300)" style="flex:1;min-width:180px"><button class=pri onclick="pdPre={};pde='new';R()">＋ 新增商品</button></div>
+<form class=bar onsubmit="event.preventDefault();PDGO(this.u.value,this.querySelector('button'))"><input name=u type=url placeholder="貼上商品網址，自動抓名稱、價格、規格、圖片" style="flex:1;min-width:200px" required><button class=x>⚡ 貼網址新增</button></form>
 <div class=pdc><button class="${pdc?'':'on'}" onclick="pdc='';R()">全部 ${(S.prod||[]).length}</button>${PDC.filter(c=>cnt[c]).map(c=>`<button class="${pdc==c?'on':''}" onclick="pdc='${c}';R()">${c} ${cnt[c]}</button>`).join('')}</div>
-${pde=='new'?pdForm({cat:pdc||'燈具'}):''}
+${pde=='new'?pdForm(Object.assign({cat:pdc||'燈具'},pdPre)):''}
 <div class=pdg>${L.map(x=>pde==x.id?pdForm(x):pdCard(x)).join('')||'<div class=m>沒有符合的商品</div>'}</div>`}
 function pdCard(x){const op=pdo==x.id,im=pdImg(x);return `<div class="p pdk ${op?'op':''}"><div class=pdh onclick="pdo=${op?'null':x.id};R()">${im?`<img src="${e(im)}" alt="" loading=lazy onerror="this.style.display='none'">`:'<div class=pdi>📦</div>'}<div style="min-width:0"><div><span class=vsw>${e(x.cat)}</span>${x.star?' ⭐':''}</div><b>${e(x.n)}</b><div class=m>${e(x.br||'')}${x.md?'・'+e(x.md):''}</div>${x.pr?`<div style="color:var(--a)">${e(x.pr)}${x.u?' / '+e(x.u):''}</div>`:''}</div></div>
 ${op?`${x.sp?`<div class=r><small class=m>規格</small><div style="white-space:pre-wrap">${e(x.sp)}</div></div>`:''}${x.ct?`<div class=r><small class=m>廠商聯絡</small><div style="white-space:pre-wrap">${lnk(x.ct)}</div></div>`:''}${x.nt?`<div class=r><small class=m>備註／使用經驗</small><div style="white-space:pre-wrap">${e(x.nt)}</div></div>`:''}
@@ -616,16 +617,24 @@ const lnk=t=>e(t).replace(/(https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+)/
 function pdForm(x){const f=(n,l,v,ph='')=>`<label>${l}<input name=${n} value="${e(v||'')}" placeholder="${ph}"></label>`,t=(n,l,v,ph='')=>`<label style="grid-column:1/-1">${l}<textarea name=${n} placeholder="${ph}" style="width:100%;min-height:70px;font:inherit;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:6px;padding:8px">${e(v||'')}</textarea></label>`;
 return `<form class="p pdf" onsubmit="PDU(event,'${x.id||'new'}')"><div class=vg>
 <label>分類<select name=cat>${opts(PDC,x.cat)}</select></label>${f('n','商品名稱 *',x.n,'例：GT 泛光筒燈')}${f('br','品牌／廠商',x.br)}${f('md','型號',x.md)}${f('pr','價格',x.pr,'例：NT$800 或 進價 650')}${f('u','單位',x.u,'顆、組、片、才…')}
-<label style="grid-column:1/-1">商品網址<input name=url value="${e(x.url||'')}" placeholder="https://…"></label>
+<label style="grid-column:1/-1">商品網址<span style="display:flex;gap:6px"><input name=url value="${e(x.url||'')}" placeholder="https://…" style="flex:1"><button type=button class=x onclick="PDFILL(this)">⚡ 從網址抓資料</button></span></label>
 <label style="grid-column:1/-1">圖片網址（或下方上傳）<input name=img value="${e(/^[0-9a-f]{32}$/.test(x.img||'')?'':x.img||'')}" placeholder="https://…jpg"></label>
 ${t('sp','規格',x.sp,'尺寸、開孔、瓦數、色溫、材質、顏色…')}${t('ct','廠商聯絡',x.ct,'電話、LINE、地址、業務名字')}${t('nt','備註／使用經驗',x.nt,'例：開孔要比官網大 2mm、師傅說好裝、某案用過')}
 <label style="grid-column:1/-1">上傳圖片<input type=file name=f accept="image/*"></label></div>
 <div class=bar style="margin:8px 0 0"><button class=pri>儲存</button><button type=button class=x onclick="pde=null;R()">取消</button></div></form>`}
+
+const PDK=[[/燈|照明|led|光源/i,'燈具'],[/插座|開關|面板/,'開關插座'],[/把手|鉸鍊|鉸練|滑軌|五金|門弓|拉手|鎖/,'五金'],[/馬桶|面盆|龍頭|淋浴|浴|衛|排水/,'衛浴'],[/磁磚|石材|岩板|大理石|石英/,'磁磚石材'],[/木皮|板材|系統板|夾板|美耐板|塑合板/,'板材木皮'],[/漆|塗料|批土/,'塗料'],[/地板|地磚|SPC/i,'地板'],[/窗簾|壁紙|捲簾|百葉/,'窗簾壁紙'],[/冰箱|洗衣|冷氣|烘|爐|洗碗|烤箱|除濕|熱水器|抽油煙/,'家電']];
+async function pdFetch(url){const c=window.claude,mc=c?await c.use('mcp'):null;if(!mc)throw{message:'無法連線'};const r=await mc.callTool('Notion','scrape-url',{url},{cache:false});return r.payload||{}}
+function pdMap(d){const sp=[d.sp,d.ds&&!String(d.sp||'').includes(d.ds)?d.ds:''].filter(Boolean).join('\n'),all=(d.n||'')+' '+sp;return{n:(d.n||'').replace(/\s*[-｜|]\s*(WEI|官網).*$/,'').trim(),br:d.br||d.site||'',md:d.md||'',pr:d.pr||'',img:d.img||'',sp,url:d.url||'',cat:(PDK.find(([re])=>re.test(all))||[0,''])[1]}}
+const pdErr=x=>{const c=x&&x.code;return c=='no_function'||/unknown tool|not_found/i.test(x&&x.message||'')?'自動抓資料需要先更新 Supabase 的雲端程式（notion），更新後就能用。':'抓不到資料：'+String(x&&x.message||x).slice(0,80)+'。可以手動填寫。'};
+async function PDGO(url,btn){btn&&(btn.disabled=true,btn.textContent='抓取中…');try{const m=pdMap(await pdFetch(url.trim()));pdPre=Object.fromEntries(Object.entries(m).filter(([k,v])=>v));pdPre.url=url.trim();pde='new';R();warn('')}catch(x){pdPre={url:url.trim()};pde='new';R();warn(pdErr(x))}}
+async function PDFILL(btn){const f=btn.closest('form'),url=f.url.value.trim();if(!url){warn('請先貼上商品網址');return}btn.disabled=true;btn.textContent='抓取中…';
+try{const m=pdMap(await pdFetch(url));let n=0;['n','br','md','pr','sp','img'].forEach(k=>{const el=f[k];if(el&&!el.value.trim()&&m[k]){el.value=m[k];n++}});if(m.cat&&f.cat&&!f.n.dataset.touched)f.cat.value=m.cat;btn.textContent=n?'✓ 已帶入 '+n+' 欄':'沒有可帶入的新資料';warn('')}catch(x){btn.textContent='⚡ 從網址抓資料';warn(pdErr(x))}btn.disabled=false}
 async function PDU(ev,id){ev.preventDefault();const fd=new FormData(ev.target),o=Object.fromEntries(fd);if(!String(o.n||'').trim()){warn('請填商品名稱');return}S.prod=S.prod||[];
 let x=id=='new'?null:S.prod.find(p=>p.id==id);if(!x){x={id:Date.now(),at:T,star:0};S.prod.push(x)}
 ['cat','n','br','md','pr','u','url','sp','ct','nt'].forEach(k=>x[k]=String(o[k]||'').trim());const iu=String(o.img||'').trim();if(iu||!/^[0-9a-f]{32}$/.test(x.img||''))x.img=iu;
 const f=fd.get('f');if(f&&f.size&&AS){try{const b=await shrink(f,1200,.8),u=await AS.upload(b,{type:'image/jpeg'});x.img=u.id}catch(z){warn('圖片上傳失敗')}}
-pde=null;pdo=x.id;save();R()}
+pde=null;pdPre={};pdo=x.id;save();R()}
 function PDS(id){const x=(S.prod||[]).find(p=>p.id==id);if(x){x.star=x.star?0:1;save();R()}}
 function PDX(id){const x=(S.prod||[]).find(p=>p.id==id);if(x&&/^[0-9a-f]{32}$/.test(x.img||'')&&AS)AS.delete(x.img).catch(()=>{});S.prod=(S.prod||[]).filter(p=>p.id!=id);save();R()}
 async function PDCP(id){const x=(S.prod||[]).find(p=>p.id==id);if(!x)return;const t=[`【${x.cat}】${x.n}`,x.br&&'品牌：'+x.br,x.md&&'型號：'+x.md,x.pr&&'價格：'+x.pr+(x.u?' / '+x.u:''),x.sp&&'規格：\n'+x.sp,x.ct&&'廠商：\n'+x.ct,x.url].filter(Boolean).join('\n');
