@@ -24,7 +24,7 @@ header{position:relative;background:#1f2a33;color:#fff;padding:14px 16px 0}
 @media(max-width:640px){.htop{flex-wrap:nowrap}.brand h1{font-size:19px;letter-spacing:.12em}.brand .sub{font-size:8px;letter-spacing:.12em}.hact{gap:4px}.hb .lg{display:none}.hb{padding:4px 7px;font-size:12px}.thm button{padding:4px 6px}.hk{gap:6px}.hk button{padding:6px 7px;font-size:11px}.hk button b{font-size:18px}.hg b{font-size:18px}#hsum{margin-top:10px}#nav button{padding:8px 12px}}
 #nav{display:flex;gap:4px;overflow-x:auto;margin-top:8px}
 #nav button{background:none;border:0;color:#9fb0bc;padding:9px 16px;font:inherit;font-size:16px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-#nav .on{color:#fff;border-color:#c9a46a}.kd{position:relative}.ksr{position:absolute;right:4px;top:2px;font-size:11px}.mhint{background:#c9a46a22;border:1px solid #c9a46a;border-radius:6px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.6}.mic.rec{background:#b8432f;color:#fff;border-color:#b8432f;animation:mp 1.2s infinite}@keyframes mp{50%{opacity:.6}}.nbg{background:#f08a6c;color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;vertical-align:2px}.kbp{border:2px dashed #c9a46a}
+#nav .on{color:#fff;border-color:#c9a46a}.kd{position:relative}.pdc{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}.pdc button{border:1px solid var(--l);background:var(--c);color:var(--t);border-radius:14px;padding:3px 12px;cursor:pointer;font:inherit;font-size:14px}.pdc .on{background:var(--a);color:#fff;border-color:var(--a)}.pdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}.pdk.op,.pdf{grid-column:1/-1}.pdh{display:flex;gap:12px;cursor:pointer}.pdh img,.pdi{width:84px;height:84px;object-fit:contain;border-radius:6px;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:32px;border:1px solid var(--l)}.ksr{position:absolute;right:4px;top:2px;font-size:11px}.mhint{background:#c9a46a22;border:1px solid #c9a46a;border-radius:6px;padding:8px 10px;margin:6px 0;font-size:14px;line-height:1.6}.mic.rec{background:#b8432f;color:#fff;border-color:#b8432f;animation:mp 1.2s infinite}@keyframes mp{50%{opacity:.6}}.nbg{background:#f08a6c;color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;vertical-align:2px}.kbp{border:2px dashed #c9a46a}
 #sub{display:flex;gap:6px;overflow-x:auto;background:#26333d;margin:0 -16px;padding:8px 16px}#sub:empty{display:none}
 #sub button{background:none;border:1px solid transparent;color:#9fb0bc;border-radius:14px;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
 #sub .on{background:#1f2a33;border-color:#4fb3c0;color:#fff}
@@ -136,13 +136,13 @@ S.logs=S.logs||{};S.branches=S.branches||[];S.qgroups=S.qgroups||[];S.addons=S.a
 const warn=m=>{const w=document.getElementById('warn');w.textContent=m||'';w.hidden=!m};
 const save=()=>{nq();if(db)sync();else try{localStorage.setItem('gc2',JSON.stringify(S))}catch(x){warn('儲存空間已滿，最新的變更沒有存下來。請刪除一些照片後再試。')}};
 const ps=u=>u.startsWith('data:')?u:SURL(u);window.GS=()=>S;
-function recs(){const o={};['cases','tasks','checks','mats','branches','qgroups','addons','hb','trash','kb','vlog'].forEach(c=>(S[c]||[]).forEach(r=>o[c+'/'+r.id]=r));Object.entries(S.logs).forEach(([k,l])=>{if(l.n||l.p.length)o['logs/'+k.replace('|','_')]={k,n:l.n,p:l.p}});o['meta/main']={co:S.co,ndel:S.ndel||[],ndid:(S.ndid||[]).slice(-500)};return o}
+function recs(){const o={};['cases','tasks','checks','mats','branches','qgroups','addons','hb','trash','kb','vlog','mtg','prod'].forEach(c=>(S[c]||[]).forEach(r=>o[c+'/'+r.id]=r));Object.entries(S.logs).forEach(([k,l])=>{if(l.n||l.p.length)o['logs/'+k.replace('|','_')]={k,n:l.n,p:l.p}});o['meta/main']={co:S.co,ps:S.ps||0,ndel:S.ndel||[],ndid:(S.ndid||[]).slice(-500)};return o}
 function snap(){prev={};const o=recs();for(const k in o)prev[k]=JSON.stringify(o[k])}
 async function sync(){if(busy){dirty=1;return}busy=1;try{do{dirty=0;const o=recs();for(const k in o){const j=JSON.stringify(o[k]);if(prev[k]!==j){await db.doc(k).set(o[k]);prev[k]=j}}for(const k in prev)if(!(k in o)){await db.doc(k).delete();delete prev[k]}}while(dirty);warn('')}catch(x){warn('雲端同步失敗，最新的變更還沒存到雲端。請檢查網路後再操作一次。')}busy=0}
 async function loadCloud(m){const g=async n=>(await db.collection(n).get()).docs.map(d=>JSON.parse(JSON.stringify(d.data())));
-const [cs,ts,ck,mt,lg,br,qgs,ads,hbs,trs,kbs,vls]=await Promise.all(['cases','tasks','checks','mats','logs','branches','qgroups','addons','hb','trash','kb','vlog'].map(g)),o=(a,b)=>a.id-b.id;
+const [cs,ts,ck,mt,lg,br,qgs,ads,hbs,trs,kbs,vls,mtgs,prs]=await Promise.all(['cases','tasks','checks','mats','logs','branches','qgroups','addons','hb','trash','kb','vlog','mtg','prod'].map(g)),o=(a,b)=>a.id-b.id;
 const dz=new Set(cs.filter(c=>c.id<100).map(c=>c.id)),bad=x=>x.id<100||dz.has(x.c);[['cases',cs],['tasks',ts],['checks',ck],['mats',mt],['branches',br],['qgroups',qgs],['addons',ads]].forEach(([n,a])=>a.filter(x=>n=='cases'?x.id<100:bad(x)).forEach(x=>db.doc(n+'/'+x.id).delete().catch(()=>{})));
-S={co:m.co,kb:kbs.sort((a,b)=>b.id-a.id),vlog:vls.sort((a,b)=>a.id-b.id),ndel:m.ndel||[],ndid:m.ndid||[],trash:trs.filter(x=>Date.now()-x.at<30*864e5).sort((a,b)=>b.at-a.at),cases:cs.filter(x=>x.id>=100).sort(o),tasks:ts.filter(x=>!bad(x)).sort(o),checks:ck.filter(x=>!bad(x)).sort(o),mats:mt.filter(x=>!bad(x)).sort(o),branches:br.filter(x=>!bad(x)).sort(o),qgroups:qgs.filter(x=>!bad(x)).sort(o),addons:ads.filter(x=>!bad(x)).sort(o),hb:hbs.sort(o),logs:{}};lg.forEach(l=>S.logs[l.k]={n:l.n,p:l.p});snap()}
+S={co:m.co,ps:m.ps||0,kb:kbs.sort((a,b)=>b.id-a.id),vlog:vls.sort((a,b)=>a.id-b.id),mtg:mtgs.sort((a,b)=>a.id-b.id),prod:prs.sort((a,b)=>a.id-b.id),ndel:m.ndel||[],ndid:m.ndid||[],trash:trs.filter(x=>Date.now()-x.at<30*864e5).sort((a,b)=>b.at-a.at),cases:cs.filter(x=>x.id>=100).sort(o),tasks:ts.filter(x=>!bad(x)).sort(o),checks:ck.filter(x=>!bad(x)).sort(o),mats:mt.filter(x=>!bad(x)).sort(o),branches:br.filter(x=>!bad(x)).sort(o),qgroups:qgs.filter(x=>!bad(x)).sort(o),addons:ads.filter(x=>!bad(x)).sort(o),hb:hbs.sort(o),logs:{}};lg.forEach(l=>S.logs[l.k]={n:l.n,p:l.p});snap()}
 const d2b=u=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})};
 const b2d=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function seed(){if(AS)for(const l of Object.values(S.logs))for(let i=0;i<l.p.length;i++)if(l.p[i].startsWith('data:')){try{l.p[i]=(await AS.upload(d2b(l.p[i]))).id}catch(x){}}prev={};await sync()}
@@ -150,7 +150,7 @@ async function meter(){if(!AS)return;try{const r=(await AS.list()).usage;documen
 async function EX(){const c=window.claude,dl=c?await c.use('downloads'):null;if(!dl){warn('這裡無法下載，請在發佈後的頁面使用。');return}try{await dl.save({filename:'工程管理備份-'+T+'.json',data:JSON.stringify(S)})}catch(x){}}
 async function boot(){document.getElementById('main').innerHTML='<div class=p>載入中…</div>';
 try{const c=window.claude;db=c?await c.use('db'):null;AS=c?await c.use('assets'):null;if(c&&db)c.use('mcp').then(x=>{MC=db?x:null;if(MC){NS.on=1;npull()}}).catch(()=>{})}catch(x){db=AS=null}
-const EMP=()=>({co:'我的設計公司',cases:[],tasks:[],checks:[],mats:[],branches:[],qgroups:[],addons:[],hb:[],trash:[],kb:[],vlog:[],logs:{},ndel:[],ndid:[]});
+const EMP=()=>({co:'我的設計公司',cases:[],tasks:[],checks:[],mats:[],branches:[],qgroups:[],addons:[],hb:[],trash:[],kb:[],vlog:[],mtg:[],prod:[],logs:{},ndel:[],ndid:[]});
 if(db){try{const m=await db.doc('meta/main').get();await loadCloud(m.exists?m.data():{co:'我的設計公司'})}catch(x){db=null;S=EMP();warn('暫時連不上雲端，為了避免資料錯亂，目前不顯示任何資料。請稍後重新整理頁面。')}}else{S=EMP();warn('目前未連上雲端，請檢查網路後重新整理。')}
 await SIGNALL(S);R();meter()}
 const $=s=>document.querySelector(s),e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),M=n=>Number(n).toLocaleString();
@@ -455,7 +455,7 @@ return `<details class=tg ${ao[a.id]?'open':''} ontoggle="ao[${a.id}]=this.open"
 function addonPanel(c){const A=S.addons.filter(a=>a.c==c.id);
 return `<div class=p><h3>追加工程</h3><div class=m style="margin-bottom:8px">每張追加單各自計算進度，不計入原合約的工程進度。金額跟著上面的「顯示金額」開關。</div>${A.map(aUI).join('')||'<span class=m>目前沒有追加單</span>'}
 <form class=bar style="margin-top:10px" onsubmit="AA(event,${c.id})"><input name=n placeholder="追加單名稱，例如：追加一" required size=20><label>追加日期 <input type=date name=d value=${T}></label><button>新增追加單</button></form></div>`}
-const GRP=[['工程',['cal','day','vlog','plan','board','chk','mat']],['帳務',['dash','pay']],['案場',['cases','mtg','hb']],['經驗庫',['kb']]],NM=Object.assign(Object.fromEntries(NAV),{pay:'廠商請款總表',mtg:'業主開會紀錄'}),GL={};GRP.forEach(([g,ks])=>{GL[g]=ks[0]});
+const GRP=[['工程',['cal','day','vlog','plan','board','chk','mat']],['帳務',['dash','pay']],['案場',['cases','mtg','hb']],['經驗庫',['kb','prod']]],NM=Object.assign(Object.fromEntries(NAV),{pay:'廠商請款總表',mtg:'業主開會紀錄',prod:'常用商品'}),GL={};GRP.forEach(([g,ks])=>{GL[g]=ks[0]});
 const gof=v=>(GRP.find(([g,ks])=>ks.includes(v))||GRP[0])[0];
 function GV(k){V=k;cur=null;fin=null;R();window.scrollTo(0,0)}
 function vpTot(){let a=0;S.cases.forEach(c=>(c.vp||[]).forEach(x=>{const r=vsum(x);a+=Math.max(VN(x.t),r.a)-r.p}));return a}
@@ -468,7 +468,7 @@ return `<div class=hg>${d.getUTCMonth()+1}月${d.getUTCDate()}日 星期${wd[dow
 const THM=['light','dark','auto'];function thm(v){try{v?localStorage.setItem('thm',v):0}catch(x){}const m=v||(()=>{try{return localStorage.getItem('thm')}catch(x){return null}})()||'auto';if(m=='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;const el=$('#thm');if(el)el.innerHTML=[['light','☀','淺色'],['dark','☾','深色'],['auto','A','跟隨系統']].map(([k,i,t])=>`<button class="${k==m?'on':''}" title="${t}" onclick="thm('${k}')">${i}</button>`).join('')}
 function R(){if(!NM[V])V='cal';const g=gof(V),ks=GRP.find(x=>x[0]==g)[1];const kp=KBP().length;$('#nav').innerHTML=GRP.map(([n,k2])=>`<button class="${n==g?'on':''}" onclick="GV('${k2.includes(GL[n])?GL[n]:k2[0]}')">${n}${n=='經驗庫'&&kp?` <span class=nbg>${kp}</span>`:''}</button>`).join('');
 $('#sub').innerHTML=ks.length>1?ks.map(k=>`<button class="${k==V?'on':''}" onclick="GV('${k}')">${NM[k]}</button>`).join(''):'';GL[g]=V;
-if(S.co=='我的設計公司')S.co='永山設計';$('#co').textContent=S.co;$('#hsum').innerHTML=hsum();if(!$('#thm').innerHTML)thm();$('#main').innerHTML=({cal,plan,day,vlog,dash,board,cases,chk,mat,hb,kb,pay,mtg})[V]();$('#main').classList.toggle('wide',V=='cal')}
+if(S.co=='我的設計公司')S.co='永山設計';$('#co').textContent=S.co;$('#hsum').innerHTML=hsum();if(!$('#thm').innerHTML)thm();$('#main').innerHTML=({cal,plan,day,vlog,dash,board,cases,chk,mat,hb,kb,pay,mtg,prod})[V]();$('#main').classList.toggle('wide',V=='cal')}
 let hc=null;
 const HBR={玄關:'ENTRANCE',客廳:'LIVING ROOM',餐廳:'DINING',廚房:'KITCHEN',主臥:'MASTER BEDROOM',次臥:'BEDROOM',書房:'STUDY',主浴:'MASTER BATH',客浴:'BATHROOM',陽台:'BALCONY'},HBI=['IH 調理爐','電視','冷氣','燈具','開關插座','對講機','電鎖','抽油煙機','瓦斯爐','烘碗機','洗碗機','冰箱','熱水器','洗衣機','烘衣機','馬桶','水龍頭','淋浴龍頭','暖風機'];
 const hbd=c=>{S.hb=S.hb||[];let d=S.hb.find(x=>x.id==c);if(!d){d={id:+c,rooms:[],gen:''};S.hb.push(d)}return d};
@@ -592,6 +592,44 @@ function KBOK(id){const k=S.kb.find(x=>x.id==id);if(!k)return;delete k.pd;k.at=T
 function KBNO(id){const k=S.kb.find(x=>x.id==id);if(!k)return;delete k.pd;k.rj=1;save();R()}
 function KBD(id){if(!confirm('刪除這則經驗？'))return;S.kb=S.kb.filter(x=>x.id!=id);save();R()}
 
+
+/* ---------- 常用商品 ---------- */
+let pdq='',pdc='',pde=null,pdo=null;
+const PDC=['燈具','開關插座','五金','衛浴','廚具設備','磁磚石材','板材木皮','塗料','地板','窗簾壁紙','家電','其他'];
+const PDSEED=[{sid:'wei-pd0020',cat:'燈具',n:'GT 泛光 SMD 筒燈（嵌燈）',br:'WEI 智慧光源',md:'GT-PD002075 / 095 / 120 / 155',
+sp:'GT-PD002075：75×41mm，9W\nGT-PD002095：95×51mm，12W\nGT-PD002120：120×68mm，15W\nGT-PD002155：155×74mm，20W\n輸入電壓 AC110–220V・三段色溫切換・演色性 Ra>90・光束角 60°\n（開孔尺寸、流明、防水等級官網未列，下單前向廠商確認）',
+pr:'NT$800–1,900（依尺寸瓦數）',u:'顆',url:'https://wei828.com/product/pd-0020/',img:'https://wei828.com/wp-content/uploads/2025/04/GT泛光SMD筒燈-1-1024x1024.png',
+ct:'北區（新莊）02-2902-0799・新北市新莊區鳳山街24巷5號\n中區 04-2567-6088・南區 06-267-8353\nLINE：https://lin.ee/NHxtyJZ・Email：wei29020118@gmail.com\n營業：週一～五 9:00–12:00、13:00–17:00',nt:'',star:1}];
+function pdSeed(){S.prod=S.prod||[];if(S.ps)return;PDSEED.forEach((x,i)=>{if(!S.prod.some(p=>p.sid==x.sid))S.prod.push({...x,id:Date.now()+i,at:T})});S.ps=1;save()}
+function pdImg(x){const u=x.img||'';return u?(/^[0-9a-f]{32}$/.test(u)?ps(u):u):''}
+function prod(){pdSeed();const L=(S.prod||[]).filter(x=>(!pdc||x.cat==pdc)&&(!pdq||JSON.stringify(x).toLowerCase().includes(pdq.toLowerCase()))).sort((a,b)=>(b.star||0)-(a.star||0)||a.cat.localeCompare(b.cat)||b.id-a.id),cnt={};(S.prod||[]).forEach(x=>cnt[x.cat]=(cnt[x.cat]||0)+1);
+return `<div class=chd><small>PRODUCTS</small><h2>常用商品</h2></div>
+<div class=m style="margin:-8px 0 12px">常用的燈具、五金、建材都放這裡：規格、價格、廠商聯絡方式一次找到。可以搜尋型號、品牌或規格。</div>
+<div class=bar><input placeholder="搜尋商品、型號、品牌、規格…" value="${e(pdq)}" oninput="pdq=this.value;clearTimeout(window._pq);window._pq=setTimeout(()=>{R();const i=document.querySelector('#main input');i&&(i.focus(),i.setSelectionRange(i.value.length,i.value.length))},300)" style="flex:1;min-width:180px"><button class=pri onclick="pde='new';R()">＋ 新增商品</button></div>
+<div class=pdc><button class="${pdc?'':'on'}" onclick="pdc='';R()">全部 ${(S.prod||[]).length}</button>${PDC.filter(c=>cnt[c]).map(c=>`<button class="${pdc==c?'on':''}" onclick="pdc='${c}';R()">${c} ${cnt[c]}</button>`).join('')}</div>
+${pde=='new'?pdForm({cat:pdc||'燈具'}):''}
+<div class=pdg>${L.map(x=>pde==x.id?pdForm(x):pdCard(x)).join('')||'<div class=m>沒有符合的商品</div>'}</div>`}
+function pdCard(x){const op=pdo==x.id,im=pdImg(x);return `<div class="p pdk ${op?'op':''}"><div class=pdh onclick="pdo=${op?'null':x.id};R()">${im?`<img src="${e(im)}" alt="" loading=lazy onerror="this.style.display='none'">`:'<div class=pdi>📦</div>'}<div style="min-width:0"><div><span class=vsw>${e(x.cat)}</span>${x.star?' ⭐':''}</div><b>${e(x.n)}</b><div class=m>${e(x.br||'')}${x.md?'・'+e(x.md):''}</div>${x.pr?`<div style="color:var(--a)">${e(x.pr)}${x.u?' / '+e(x.u):''}</div>`:''}</div></div>
+${op?`${x.sp?`<div class=r><small class=m>規格</small><div style="white-space:pre-wrap">${e(x.sp)}</div></div>`:''}${x.ct?`<div class=r><small class=m>廠商聯絡</small><div style="white-space:pre-wrap">${lnk(x.ct)}</div></div>`:''}${x.nt?`<div class=r><small class=m>備註／使用經驗</small><div style="white-space:pre-wrap">${e(x.nt)}</div></div>`:''}
+<div class=bar style="margin:8px 0 0">${x.url?`<a class=x href="${e(x.url)}" target=_blank rel=noopener>🔗 商品網頁</a>`:''}<button class=x onclick="PDCP(${x.id})">📋 複製資訊</button><button class=x onclick="PDS(${x.id})">${x.star?'取消常用星號':'⭐ 設為最常用'}</button><button class=x onclick="pde=${x.id};R()">編輯</button><button class=lk style="color:var(--bad)" onclick="if(confirm('刪除「${e(x.n).replace(/'/g,'')}」？'))PDX(${x.id})">刪除</button></div>`:''}</div>`}
+const lnk=t=>e(t).replace(/(https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+)/g,'<a href="$1" target=_blank rel=noopener>$1</a>');
+function pdForm(x){const f=(n,l,v,ph='')=>`<label>${l}<input name=${n} value="${e(v||'')}" placeholder="${ph}"></label>`,t=(n,l,v,ph='')=>`<label style="grid-column:1/-1">${l}<textarea name=${n} placeholder="${ph}" style="width:100%;min-height:70px;font:inherit;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:6px;padding:8px">${e(v||'')}</textarea></label>`;
+return `<form class="p pdf" onsubmit="PDU(event,'${x.id||'new'}')"><div class=vg>
+<label>分類<select name=cat>${opts(PDC,x.cat)}</select></label>${f('n','商品名稱 *',x.n,'例：GT 泛光筒燈')}${f('br','品牌／廠商',x.br)}${f('md','型號',x.md)}${f('pr','價格',x.pr,'例：NT$800 或 進價 650')}${f('u','單位',x.u,'顆、組、片、才…')}
+<label style="grid-column:1/-1">商品網址<input name=url value="${e(x.url||'')}" placeholder="https://…"></label>
+<label style="grid-column:1/-1">圖片網址（或下方上傳）<input name=img value="${e(/^[0-9a-f]{32}$/.test(x.img||'')?'':x.img||'')}" placeholder="https://…jpg"></label>
+${t('sp','規格',x.sp,'尺寸、開孔、瓦數、色溫、材質、顏色…')}${t('ct','廠商聯絡',x.ct,'電話、LINE、地址、業務名字')}${t('nt','備註／使用經驗',x.nt,'例：開孔要比官網大 2mm、師傅說好裝、某案用過')}
+<label style="grid-column:1/-1">上傳圖片<input type=file name=f accept="image/*"></label></div>
+<div class=bar style="margin:8px 0 0"><button class=pri>儲存</button><button type=button class=x onclick="pde=null;R()">取消</button></div></form>`}
+async function PDU(ev,id){ev.preventDefault();const fd=new FormData(ev.target),o=Object.fromEntries(fd);if(!String(o.n||'').trim()){warn('請填商品名稱');return}S.prod=S.prod||[];
+let x=id=='new'?null:S.prod.find(p=>p.id==id);if(!x){x={id:Date.now(),at:T,star:0};S.prod.push(x)}
+['cat','n','br','md','pr','u','url','sp','ct','nt'].forEach(k=>x[k]=String(o[k]||'').trim());const iu=String(o.img||'').trim();if(iu||!/^[0-9a-f]{32}$/.test(x.img||''))x.img=iu;
+const f=fd.get('f');if(f&&f.size&&AS){try{const b=await shrink(f,1200,.8),u=await AS.upload(b,{type:'image/jpeg'});x.img=u.id}catch(z){warn('圖片上傳失敗')}}
+pde=null;pdo=x.id;save();R()}
+function PDS(id){const x=(S.prod||[]).find(p=>p.id==id);if(x){x.star=x.star?0:1;save();R()}}
+function PDX(id){const x=(S.prod||[]).find(p=>p.id==id);if(x&&/^[0-9a-f]{32}$/.test(x.img||'')&&AS)AS.delete(x.img).catch(()=>{});S.prod=(S.prod||[]).filter(p=>p.id!=id);save();R()}
+async function PDCP(id){const x=(S.prod||[]).find(p=>p.id==id);if(!x)return;const t=[`【${x.cat}】${x.n}`,x.br&&'品牌：'+x.br,x.md&&'型號：'+x.md,x.pr&&'價格：'+x.pr+(x.u?' / '+x.u:''),x.sp&&'規格：\n'+x.sp,x.ct&&'廠商：\n'+x.ct,x.url].filter(Boolean).join('\n');
+try{await navigator.clipboard.writeText(t);alert('已複製，可以貼給師傅或業主。')}catch(z){prompt('請手動複製：',t)}}
 /* ---------- 業主開會紀錄（可語音輸入） ---------- */
 let mtc=0,mte=null,mtLast=0,mtq='';
 const MGF=[['pt','討論重點'],['dec','決議事項'],['chg','業主需求／變更'],['todo','待辦追蹤（誰、何時前）']];
