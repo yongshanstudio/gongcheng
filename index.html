@@ -530,7 +530,7 @@ const NDS='0426695c-9862-45d8-b2df-bd4a2c6e1b09',NVIEW='https://www.notion.so/4e
 let MC=null,NEV=[],NS={on:0,busy:0,t:'',err:'',at:0,ready:0},nqT=null,npT=null;
 const nst=s=>s=='done'?'完成':s=='todo'?'未開始':'進行中',ast=(n,o)=>n=='完成'?'done':n=='未開始'?'todo':(o=='stuck'?'stuck':'doing'),
 nname=t=>t.n+(cn(t.c)?'｜'+cn(t.c):''),nh=t=>JSON.stringify([nname(t),t.s,t.e,nst(t.st)]),
-npid=u=>{const m=String(u||'').replace(/-/g,'').match(/[0-9a-f]{32}/g);return m?m[m.length-1]:''},
+npid=u=>{const p=String(u||'').split(/[?#]/)[0],m=p.match(/([0-9a-f]{32})$/)||p.replace(/-/g,'').match(/([0-9a-f]{32})$/);return m?m[1]:''},
 ndate=(v,dt)=>{if(!v)return '';if(!dt||v.length<=10)return v.slice(0,10);const x=new Date(v);return isNaN(x)?v.slice(0,10):new Date(x.getTime()+8*3600e3).toISOString().slice(0,10)},
 nprops=t=>({Name:nname(t),'date:Date:start':t.s,'date:Date:end':t.e>t.s?t.e:null,'date:Date:is_datetime':0,'狀態':nst(t.st),AppID:String(t.id)});
 async function ncall(tool,input){const r=await MC.callTool('Notion',tool,input,{cache:false});return r.payload}
@@ -540,11 +540,11 @@ async function nall(){let out=[],cur=null;for(let i=0;i<10;i++){const d={mode:'v
 async function npush(){S.ndel=S.ndel||[];S.ndid=S.ndid||[];if(!MC||!NS.ready||NS.busy){if(NS.busy)nq();return}NS.busy=1;let ch=0;
 try{for(const np of (S.ndel||[]).slice()){try{await ncall('notion-delete-pages',{page_ids:[np],user_confirmed:true})}catch(x){if(x&&x.code!='tool_error')throw x}S.ndel=S.ndel.filter(z=>z!=np);ch=1}
 for(const t of S.tasks.filter(t=>!t.nx&&t.id>1e12&&(t.c===0||cn(t.c))&&(t.np||t.e>=NCUT))){const h=nh(t);if(t.nh===h||(!t.np&&t.npc))continue;
-if(t.np){await ncall('notion-update-page',{page_id:t.np,command:'update_properties',properties:nprops(t)})}
-else{t.npc=1;t.nh=h;const p=await ncall('notion-create-pages',{parent:{data_source_id:NDS},pages:[{properties:nprops(t)}]}),m=JSON.stringify(p||'').match(/notion\.(?:so|com)\/(?:p\/)?(?:[^"\s]*?-)?([0-9a-f]{32})/);if(m){t.np=m[1];delete t.npc}}
+if(t.np){try{await ncall('notion-update-page',{page_id:t.np,command:'update_properties',properties:nprops(t)})}catch(x){if(x&&x.code=='tool_error'&&/find page|not_found|archived|in_trash/i.test(x.message||'')){delete t.np;t.nh=null;delete t.ch;ch=1;continue}throw x}}
+else{t.npc=1;t.nh=h;const p=await ncall('notion-create-pages',{parent:{data_source_id:NDS},pages:[{properties:nprops(t)}]}),pg=p&&p.pages&&p.pages[0],nid=pg&&pg.id?String(pg.id).replace(/-/g,''):npid(pg&&pg.url);if(/^[0-9a-f]{32}$/.test(nid||'')){t.np=nid;delete t.npc}}
 t.nh=h;ch=1}
 for(const t of S.tasks.filter(t=>t.np&&!t.nx&&t.id>1e12)){const md=nbody(t),hh=hsh(md);if(t.ch===hh||(!md&&!t.ch))continue;
-try{await ncall('notion-update-page',{page_id:t.np,command:'replace_content',new_str:md||'> 此內容由工程管理 App 自動產生。',allow_async:false})}catch(x){if(x&&x.code=='tool_error'){t.ch=hh;ch=1;continue}throw x}t.ch=hh;ch=1}
+try{await ncall('notion-update-page',{page_id:t.np,command:'replace_content',new_str:md||'> 此內容由工程管理 App 自動產生。',allow_async:false})}catch(x){if(x&&x.code=='tool_error'){if(/find page|not_found/i.test(x.message||'')){delete t.np;t.nh=null;delete t.ch}else t.ch=hh;ch=1;continue}throw x}t.ch=hh;ch=1}
 NS.err='';NS.t=new Date().toTimeString().slice(0,5)}catch(x){console.warn('notion sync',x);NS.err=nerr(x)}
 NS.busy=0;if(ch&&db)sync();if(V=='cal')R()}
 async function npull(force){if(!MC)return;if(NS.busy||(!force&&Date.now()-NS.at<90000))return;NS.busy=1;NS.at=Date.now();S.ndel=S.ndel||[];S.ndid=S.ndid||[];
