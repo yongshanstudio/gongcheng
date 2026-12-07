@@ -124,7 +124,42 @@ async function replaceContent(id: string, md: string) {
 }
 
 // ---------- 對應 App 用到的四個動作 ----------
+// ---------- 經驗庫建議：Notion「經驗庫建議（App 同步用）」⇄ App 待審核 ----------
+const KBDS = "42f09bdf-d37a-8144-9465-000ba285f9bf";
+const rt = (v: unknown) => ({ rich_text: v ? [{ text: { content: String(v).slice(0, 1900) } }] : [] });
+const pt = (p: any, k: string) => { const v = p.properties?.[k]; if (!v) return ""; if (v.type === "title") return plain(v.title); if (v.type === "rich_text") return plain(v.rich_text); if (v.type === "select") return v.select?.name || ""; if (v.type === "date") return v.date?.start || ""; return ""; };
+async function kbNotion(tool: string, input: any) {
+  if (tool === "kb-inbox") {
+    const items: any[] = [];
+    let cur: string | undefined;
+    do {
+      const r = await N("POST", `/data_sources/${KBDS}/query`, { page_size: 100, ...(cur ? { start_cursor: cur } : {}), filter: { property: "狀態", select: { equals: "待匯入" } } });
+      for (const p of r.results) items.push({ nid: p.id, t: pt(p, "標題"), w: pt(p, "工種"), k: pt(p, "關鍵字"), sol: pt(p, "做法"), src: pt(p, "來源"), at: pt(p, "建立日") });
+      cur = r.has_more ? r.next_cursor : undefined;
+    } while (cur && items.length < 300);
+    for (const it of items) await N("PATCH", "/pages/" + it.nid, { properties: { "狀態": { select: { name: "已匯入" } } } });
+    return { items };
+  }
+  if (tool === "kb-status") {
+    for (const it of (input.items || []).slice(0, 100)) {
+      if (!it.nid) continue;
+      try { await N("PATCH", "/pages/" + it.nid, { properties: { "狀態": { select: { name: it.st === "rejected" ? "已拒絕" : "已採用" } }, "AppID": rt(it.id) } }); } catch (_) { /* 頁面已刪就略過 */ }
+    }
+    return { ok: true };
+  }
+  if (tool === "kb-mirror") {
+    const out: any[] = [];
+    for (const it of (input.items || []).slice(0, 50)) {
+      const r = await N("POST", "/pages", { parent: { type: "data_source_id", data_source_id: KBDS }, properties: { "標題": { title: [{ text: { content: String(it.t || "（無標題）").slice(0, 200) } }] }, "工種": rt(it.w), "關鍵字": rt(it.k), "做法": rt(it.sol), "來源": rt(it.src || "App 經驗庫"), "狀態": { select: { name: it.st === "rejected" ? "已拒絕" : "已採用" } }, "AppID": rt(it.id) } });
+      out.push({ id: it.id, nid: r.id });
+    }
+    return { items: out };
+  }
+  throw new TE("tool_error", "unknown tool " + tool);
+}
+
 async function run(tool: string, input: any) {
+  if (tool.startsWith("kb-")) return kbNotion(tool, input);
   if (tool === "notion-query-data-sources") {
     const d = input.data || {};
     const ds = d.data_source_id || input.ds;

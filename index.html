@@ -149,7 +149,7 @@ async function seed(){if(AS)for(const l of Object.values(S.logs))for(let i=0;i<l
 async function meter(){if(!AS)return;try{const r=(await AS.list()).usage;document.getElementById('meter').textContent='照片儲存：已用 '+(r.bytes/1048576).toFixed(1)+' / '+Math.round(r.maxBytes/1048576)+' MB，'+r.files+' / '+r.maxFiles+' 個檔案'}catch(x){}}
 async function EX(){const c=window.claude,dl=c?await c.use('downloads'):null;if(!dl){warn('這裡無法下載，請在發佈後的頁面使用。');return}try{await dl.save({filename:'工程管理備份-'+T+'.json',data:JSON.stringify(S)})}catch(x){}}
 async function boot(){document.getElementById('main').innerHTML='<div class=p>載入中…</div>';
-try{const c=window.claude;db=c?await c.use('db'):null;AS=c?await c.use('assets'):null;if(c&&db)c.use('mcp').then(x=>{MC=db?x:null;if(MC){NS.on=1;npull()}}).catch(()=>{})}catch(x){db=AS=null}
+try{const c=window.claude;db=c?await c.use('db'):null;AS=c?await c.use('assets'):null;if(c&&db)c.use('mcp').then(x=>{MC=db?x:null;if(MC){NS.on=1;npull();setTimeout(kbSync,4000)}}).catch(()=>{})}catch(x){db=AS=null}
 const EMP=()=>({co:'我的設計公司',cases:[],tasks:[],checks:[],mats:[],branches:[],qgroups:[],addons:[],hb:[],trash:[],kb:[],vlog:[],mtg:[],prod:[],logs:{},ndel:[],ndid:[]});
 if(db){try{const m=await db.doc('meta/main').get();await loadCloud(m.exists?m.data():{co:'我的設計公司'})}catch(x){db=null;S=EMP();warn('暫時連不上雲端，為了避免資料錯亂，目前不顯示任何資料。請稍後重新整理頁面。')}}else{S=EMP();warn('目前未連上雲端，請檢查網路後重新整理。')}
 await SIGNALL(S);R();meter()}
@@ -584,12 +584,17 @@ function kbForm(pre,save){return `<form class=kbf onsubmit="${save}"><div class=
 <div class=bar style="margin:6px 0 2px"><small class=m>做法／解決方式</small><button type=button class=hlb onmousedown="event.preventDefault();HL(this)" title="選取文字後按一下標記；游標放在已標記的文字上再按一下可取消">🖍 螢光筆</button><small class=m>選取文字後按螢光筆標記重點，再按一次取消</small></div><div class=kbsol contenteditable=true data-ph="例：牆面左右各扣 1.5 公分後再開始計算">${hlh(pre.sol||'')}</div><input type=hidden name=sol>
 <input type=hidden name=src value="${e(pre.src||'')}"><div class=bar style="margin:6px 0 0"><button>儲存到經驗庫</button>${pre.cancel?`<button type=button class=x onclick="${pre.cancel}">取消</button>`:''}</div></form>`}
 function KBA(ev){ev.preventDefault();if(!kbsv(ev.target))return;const o=Object.fromEntries(new FormData(ev.target));(S.kb=S.kb||[]).unshift({id:Date.now(),w:o.w,k:o.k.trim(),t:o.t.trim(),sol:o.sol.trim(),src:o.src||'',at:T});KBF=null;save();R()}
-function KBU(ev,id){ev.preventDefault();if(!kbsv(ev.target))return;const o=Object.fromEntries(new FormData(ev.target)),k=S.kb.find(x=>x.id==id);Object.assign(k,{w:o.w,k:o.k.trim(),t:o.t.trim(),sol:o.sol.trim()});if(k.pd){delete k.pd;k.at=T}kbe=null;save();R()}
+function KBU(ev,id){ev.preventDefault();if(!kbsv(ev.target))return;const o=Object.fromEntries(new FormData(ev.target)),k=S.kb.find(x=>x.id==id);Object.assign(k,{w:o.w,k:o.k.trim(),t:o.t.trim(),sol:o.sol.trim()});if(k.pd){delete k.pd;k.at=T;setTimeout(()=>kbSt(k),0)}else if(k.nid)setTimeout(()=>kbSt(k),0);kbe=null;save();R()}
 async function KBI(inp){const f=inp.files[0];if(!f)return;try{const j=JSON.parse(await f.text()),L=Array.isArray(j)?j:(j.items||[]),have=new Set((S.kb||[]).map(k=>String(k.t||'').replace(/\s/g,'')));let n=0;S.kb=S.kb||[];
 L.forEach((it,i)=>{const t=String(it.t||'').trim(),sol=String(it.sol||'').trim();if(!t||!sol||have.has(t.replace(/\s/g,'')))return;have.add(t.replace(/\s/g,''));S.kb.unshift({id:Date.now()+i,t,w:String(it.w||''),k:String(it.k||''),sol,src:String(it.src||'Claude 建議'),at:T,pd:1});n++});
 save();R();warn(n?'':'檔案裡的經驗都已經在經驗庫了。');if(n)setTimeout(()=>alert('已匯入 '+n+' 則建議，請在上方「待你審核」逐一確認。'),50)}catch(x){warn('匯入失敗：檔案格式不正確。')}inp.value=''}
-function KBOK(id){const k=S.kb.find(x=>x.id==id);if(!k)return;delete k.pd;k.at=T;save();R()}
-function KBNO(id){const k=S.kb.find(x=>x.id==id);if(!k)return;delete k.pd;k.rj=1;save();R()}
+function KBOK(id){const k=S.kb.find(x=>x.id==id);if(!k)return;delete k.pd;k.at=T;save();R();kbSt(k)}
+function KBNO(id){const k=S.kb.find(x=>x.id==id);if(!k)return;delete k.pd;k.rj=1;save();R();kbSt(k)}
+function kbSt(k){if(!MC||!k.nid)return;ncall('kb-status',{items:[{nid:k.nid,id:String(k.id),st:k.rj?'rejected':'approved'}]}).catch(()=>{})}
+let kbAt=0;async function kbSync(){if(!MC||Date.now()-kbAt<6e5)return;kbAt=Date.now();let ch=0;try{S.kb=S.kb||[];
+ const need=S.kb.filter(k=>!k.nid&&!k.pd);for(let i=0;i<need.length;i+=50){const r=await ncall('kb-mirror',{items:need.slice(i,i+50).map(k=>({id:String(k.id),t:k.t,w:k.w,k:k.k,sol:k.sol,src:k.src||'App 經驗庫',st:k.rj?'rejected':'approved'}))});((r&&r.items)||[]).forEach(x=>{const k=S.kb.find(y=>String(y.id)==String(x.id));if(k){k.nid=x.nid;ch=1}})}
+ const r=await ncall('kb-inbox',{}),have=new Set(S.kb.map(k=>String(k.t||'').replace(/\s/g,'')));((r&&r.items)||[]).forEach((it,i)=>{const t=String(it.t||'').trim();if(!t||!it.sol||have.has(t.replace(/\s/g,'')))return;have.add(t.replace(/\s/g,''));S.kb.unshift({id:Date.now()+i,t,w:it.w||'',k:it.k||'',sol:it.sol,src:it.src||'Claude 建議',at:it.at||T,pd:1,nid:it.nid});ch=1});
+ if(ch){save();R()}}catch(x){console.warn('kb sync',x)}}
 function KBD(id){if(!confirm('刪除這則經驗？'))return;S.kb=S.kb.filter(x=>x.id!=id);save();R()}
 
 
