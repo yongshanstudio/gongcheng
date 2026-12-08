@@ -165,7 +165,7 @@ function X(k,id){if(k=='tasks'||k=='cases'){const tk=S.tasks.filter(t=>k=='tasks
 const b=k=='tasks'?{tasks:tk}:{cases:S.cases.filter(c=>c.id==id),tasks:tk,...Object.fromEntries(['checks','mats','branches','qgroups','addons'].map(j=>[j,S[j].filter(x=>x.c==id)])),hb:(S.hb||[]).filter(x=>x.id==id)};
 const nm=k=='tasks'?(tk[0]?tk[0].n+'（'+cn(tk[0].c)+'）':''):cn(id);if(nm)(S.trash=S.trash||[]).unshift({id:Date.now(),at:Date.now(),k,nm,b,lg});
 if(k=='cases')Object.keys(lg).forEach(j=>delete S.logs[j])}S[k]=S[k].filter(x=>x.id!=id);if(k=='tasks')Object.keys(S.logs).filter(j=>j.split('|')[0]==id).forEach(j=>delete S.logs[j]);if(k=='cases'){['tasks','checks','mats','branches','qgroups','addons'].forEach(j=>S[j]=S[j].filter(x=>x.c!=id));S.hb=(S.hb||[]).filter(x=>x.id!=id);cur=null}save();R()}
-function dash(){const A=S.tasks.filter(t=>t.c),nm=t=>e(cn(t.c)),go=t=>`onclick="openT(${t.c})" style="cursor:pointer"`,
+function dash(){const A=S.tasks.filter(t=>t.c),nm=t=>e(cn(t.c)),go=t=>`onclick="GOD(${t.id},'','${t.e<T?t.e:t.s>T?t.s:T}')" style="cursor:pointer" title="到每日任務查看"`,
 od=A.filter(t=>t.st!='done'&&t.e<T),sk=A.filter(t=>t.st=='stuck'),bad=S.checks.filter(k=>k.st=='不通過'),late=S.mats.filter(m=>m.st=='已訂'&&m.eta<T),
 un=S.addons.filter(a=>a.sg!='已簽認'),rk=od.length+sk.length+bad.length+late.length+un.length,td=A.filter(t=>t.st!='done'&&t.s<=T&&t.e>=T),
 nx=A.filter(t=>t.st=='todo'&&t.s>T&&dd(T,t.s)<=7).sort((a,b)=>a.s<b.s?-1:1),
