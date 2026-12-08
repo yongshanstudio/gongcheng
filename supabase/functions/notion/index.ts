@@ -440,7 +440,7 @@ Deno.serve(async (req) => {
       }
       console.log("siri", ct, "len", raw.length, "said", said.length);
       return new Response(await siri(said), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
-    } catch (x) { return new Response("新增失敗：" + String((x as Error).message || x).slice(0, 150), { status: 500 }); }
+    } catch (x) { console.error("siri error", String((x as Error).message || x).slice(0, 300)); return new Response("新增失敗：" + String((x as Error).message || x).slice(0, 150), { status: 500 }); }
   }
   try {
     const auth = req.headers.get("Authorization") || "";
