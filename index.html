@@ -151,7 +151,7 @@ async function EX(){const c=window.claude,dl=c?await c.use('downloads'):null;if(
 async function boot(){document.getElementById('main').innerHTML='<div class=p>載入中…</div>';
 try{const c=window.claude;db=c?await c.use('db'):null;AS=c?await c.use('assets'):null;if(c&&db)c.use('mcp').then(x=>{MC=db?x:null;if(MC){NS.on=1;npull();setTimeout(kbSync,4000)}}).catch(()=>{})}catch(x){db=AS=null}
 const EMP=()=>({co:'我的設計公司',cases:[],tasks:[],checks:[],mats:[],branches:[],qgroups:[],addons:[],hb:[],trash:[],kb:[],vlog:[],mtg:[],prod:[],logs:{},ndel:[],ndid:[]});
-if(db){try{const m=await db.doc('meta/main').get();await loadCloud(m.exists?m.data():{co:'我的設計公司'})}catch(x){db=null;S=EMP();warn('暫時連不上雲端，為了避免資料錯亂，目前不顯示任何資料。請稍後重新整理頁面。')}}else{S=EMP();warn('目前未連上雲端，請檢查網路後重新整理。')}
+if(db){try{const m=await db.doc('meta/main').get();await loadCloud(m.exists?m.data():{co:'我的設計公司'});try{vlSiri()}catch(x){console.warn('vlSiri',x)}}catch(x){db=null;S=EMP();warn('暫時連不上雲端，為了避免資料錯亂，目前不顯示任何資料。請稍後重新整理頁面。')}}else{S=EMP();warn('目前未連上雲端，請檢查網路後重新整理。')}
 await SIGNALL(S);R();meter()}
 const $=s=>document.querySelector(s),e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),M=n=>Number(n).toLocaleString();
 const cn=id=>(S.cases.find(c=>c.id==id)||{}).name||'';
@@ -710,7 +710,15 @@ for(const g of segs){if(isL.test(g.t))late=1;if(g.k==3){own=1;D.push(g.t);if(isI
 const li=a=>a.length>1?a.map((x,i)=>(i+1)+'. '+x).join('\n'):(a[0]||'');
 return{crew:[...crew].join('、'),prog:li(P),issue:li(I),todo:li(D),stat:late?'延誤':own?'待確認':'正常',own,ok:0}}
 function SRA(ev){ev.preventDefault();if(SRon){SRon=null;try{SRx.stop()}catch(x){}}const o=Object.fromEntries(new FormData(ev.target)),raw=String(o.raw||'').trim();if(!raw){warn('請先輸入或口述現場狀況');return}
-S.vlog=S.vlog||[];vlLast=+o.c;const id=Date.now();S.vlog.push({id,c:+o.c,d:csel,raw,at:new Date().toISOString(),st:'auto',f:SRP(raw)});srOpen=id;save();R()}
+S.vlog=S.vlog||[];vlLast=+o.c;const id=Date.now();S.vlog.push({id,c:+o.c,d:csel,raw,at:new Date().toISOString(),st:'auto',f:SRP(raw)});const nk=kbFromText(raw,+o.c,csel);srOpen=id;save();R();kbNote(nk)}
+// 經驗句：口述裡有「以後／下次要注意／記得要先／教訓…」→ 另存一份到經驗庫「待審核」
+const EXRE=/以後(要|都|記得|不要|別|先|一定|最好|改)|下次(要|記得|注意|不要|別|一定|改|最好)|記得要先|要先.{1,14}再|教訓|經驗是|學到|要注意|注意事項|切記|千萬|避免/;
+function kbFromText(raw,c,d){let n=0;S.kb=S.kb||[];const have=new Set(S.kb.map(k=>String(k.t||'').replace(/\s/g,'')));
+String(raw||'').replace(/\r/g,'').split(/[。！？!?；;\n]+/).map(x=>x.trim()).filter(x=>x.length>=6&&EXRE.test(x)).forEach((s,i)=>{const t=s.replace(/^(然後|所以|另外|還有|對了|嗯|那個)[，,\s]*/,'').replace(/[，,、\s]+$/,''),tt=t.length>40?t.slice(0,38)+'…':t,key=tt.replace(/\s/g,'');if(!t||have.has(key))return;have.add(key);
+S.kb.unshift({id:Date.now()+i,t:tt,w:guessW(t),k:'',sol:t,src:'現場紀錄｜'+(cn(c)||'未指定案件')+'｜'+String(d||T).slice(5).replace('-','/'),at:T,pd:1});n++});return n}
+function kbNote(n){if(!n)return;warn('另有 '+n+' 句經驗已送到「經驗庫 → 待審核」，按採用才會正式加入。');setTimeout(()=>warn(''),7000)}
+// Siri 說「現場紀錄…」存進來的原文：打開 App 時自動整理並抽出經驗句
+function vlSiri(){let n=0,k=0;(S.vlog||[]).filter(x=>x.st=='siri').forEach(x=>{x.f=SRP(x.raw);x.st='auto';k+=kbFromText(x.raw,x.c,x.d);n++});if(n){save();setTimeout(()=>kbNote(k),800)}}
 let srOpen=null;
 function srUI(){const L=(S.vlog||[]).filter(x=>x.d==csel&&(!cfl||x.c==cfl)).sort((a,b)=>b.id-a.id),pc=cfl||vlLast||((S.cases.filter(c=>c.st=='施工').slice(-1)[0]||S.cases[S.cases.length-1])||{}).id;
 const row=(k,v)=>v?`<div style="margin-top:4px"><small class=m>${k}</small><div style="white-space:pre-wrap;font-size:14px">${e(v)}</div></div>`:'';
@@ -721,7 +729,7 @@ ${op?(x.st=='raw'?`<div style="white-space:pre-wrap;font-size:14px">${e(x.raw)}<
 <div class=bar style="margin:6px 0 0">${micb('sr_new')}<button>儲存並自動整理</button></div></form></div>`}
 /* ---------- 工程日誌・語音回報 ---------- */
 let vlc=0,vlo=0,vle=null,vlf=null,vlLast=0;
-const VLS={raw:'待整理',ai:'AI 已整理',auto:'自動整理',manual:'手動整理'},VLC={raw:'var(--w)',ai:'var(--a)',auto:'var(--a)',manual:'var(--ok)'},VLT=['正常','延誤','待確認'];
+const VLS={siri:'Siri 待整理',raw:'待整理',ai:'AI 已整理',auto:'自動整理',manual:'手動整理'},VLC={raw:'var(--w)',ai:'var(--a)',auto:'var(--a)',manual:'var(--ok)'},VLT=['正常','延誤','待確認'];
 const vmd=d=>{const w=new Date(d+'T00:00:00Z').getUTCDay();return +d.slice(5,7)+'/'+(+d.slice(8))+'（'+'日一二三四五六'[w]+'）'};
 const vchip=(t,c)=>`<span style="display:inline-block;border:1px solid ${c};color:${c};border-radius:10px;font-size:12px;padding:0 8px;margin-left:6px;white-space:nowrap">${t}</span>`;
 const vta='width:100%;min-height:96px;font:inherit;background:var(--c);color:var(--t);border:1px solid var(--l);border-radius:6px;padding:8px';
@@ -746,7 +754,7 @@ const busy=vle==x.id||vlf==x.id;
 return `<div class=p style="margin-bottom:10px"><div class=cet style="flex-wrap:wrap;margin-bottom:6px"><b>${vmd(x.d)}｜${e(cn(x.c)||'（案件已刪除）')}</b><span>${vchip(VLS[x.st]||'',VLC[x.st]||'var(--m)')}${f.stat&&f.stat!='正常'?vchip(e(f.stat),f.stat=='延誤'?'var(--bad)':'var(--w)'):''}${f.own?vchip(f.ok?'業主已確認':'需業主確認',f.ok?'var(--ok)':'var(--bad)'):''}</span></div>${body}
 ${busy?'':`<div class=bar style="margin:8px 0 0">${f.own&&!f.ok?`<button class=x onclick="VLOK(${x.id})">業主已確認</button>`:''}<button class=lk onclick="vle=${x.id};vlf=null;R()">改原文</button><button class=lk onclick="vlf=${x.id};vle=null;R()">${x.st=='raw'?'自己填欄位':'修改欄位'}</button><button class=lk style="color:var(--bad)" onclick="if(confirm('刪除這筆回報？刪除後今晚不會整理。'))VLX(${x.id})">刪除</button></div>`}</div>`}
 const VLG=id=>(S.vlog||[]).find(x=>x.id==id);
-function VLA(ev){ev.preventDefault();const o=Object.fromEntries(new FormData(ev.target)),raw=String(o.raw||'').trim();if(!raw)return;S.vlog=S.vlog||[];vlLast=+o.c;S.vlog.push({id:Date.now(),c:+o.c,d:o.d||T,raw,at:new Date().toISOString(),st:'raw'});save();R()}
+function VLA(ev){ev.preventDefault();const o=Object.fromEntries(new FormData(ev.target)),raw=String(o.raw||'').trim();if(!raw)return;S.vlog=S.vlog||[];vlLast=+o.c;S.vlog.push({id:Date.now(),c:+o.c,d:o.d||T,raw,at:new Date().toISOString(),st:'raw'});const nk=kbFromText(raw,+o.c,o.d||T);save();R();kbNote(nk)}
 function VLR(id){const x=VLG(id),el=document.getElementById('vlr_'+id);if(!x||!el)return;const v=el.value.trim();if(!v)return;if(v!=x.raw){x.raw=v;if(x.st=='ai')x.st='raw';if(x.st=='auto')x.f=SRP(v)}vle=null;save();R()}
 function VLF(ev,id){ev.preventDefault();const x=VLG(id);if(!x)return;const o=Object.fromEntries(new FormData(ev.target));x.f={crew:o.crew.trim(),prog:o.prog.trim(),issue:o.issue.trim(),todo:o.todo.trim(),stat:o.stat,own:o.own?1:0,ok:(x.f&&x.f.ok)||0};x.st='manual';vlf=null;save();R()}
 function VLOK(id){const x=VLG(id);if(x&&x.f){x.f.ok=1;save();R()}}

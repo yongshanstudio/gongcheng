@@ -256,6 +256,9 @@ async function rest(method: string, path: string, body?: unknown) {
 async function siri(text: string) {
   text = String(text || "").trim();
   if (!text) return "沒有聽到內容，請再說一次。";
+  // 開頭說「現場紀錄／紀錄一下」→ 存成今天的現場紀錄（App 打開時自動整理、抽出經驗句）
+  const vm = text.match(/^\s*(?:現場[紀記]錄|[紀記]錄一下)[\s,，。:：、]*/);
+  if (vm) return await siriLog(text.slice(vm[0].length).trim());
   const { d, rest: r0 } = parseDate(text);
   const cases: any[] = (await rest("GET", "docs?col=eq.cases&select=data")).map((x: any) => x.data).filter((c: any) => c.id >= 100);
   const flat = (x: string) => x.replace(/\s+/g, "");
@@ -287,6 +290,23 @@ async function siri(text: string) {
   return `已加入 ${dd.getUTCMonth() + 1}/${dd.getUTCDate()}（${WD[dd.getUTCDay()]}）：${name}${hit ? "，案件 " + hit.name : "，其他行程"}`;
 }
 
+async function siriLog(raw: string) {
+  if (!raw) return "現場紀錄沒有內容，請說「現場紀錄」後接著說今天的狀況。";
+  const cases: any[] = (await rest("GET", "docs?col=eq.cases&select=data")).map((x: any) => x.data).filter((c: any) => c.id >= 100);
+  const flat = (x: string) => x.replace(/\s+/g, "");
+  let hit: any = null;
+  for (const c of [...cases].sort((a, b) => b.id - a.id)) {
+    const parts = [flat(c.name || ""), ...String(c.name || "").split(/\s+/)].filter((p) => p.length >= 2);
+    if (parts.some((p) => flat(raw).includes(p))) { hit = c; break; }
+  }
+  // 沒講案名 → 用最近一個施工中的案件
+  const guess = !hit;
+  if (!hit) hit = cases.filter((c) => c.st === "施工").sort((a, b) => b.id - a.id)[0] || cases.sort((a, b) => b.id - a.id)[0] || null;
+  const id = Date.now(), d = ymd(tw());
+  await rest("POST", "docs", { col: "vlog", id: String(id), data: { id, c: hit ? hit.id : 0, d, raw, at: new Date().toISOString(), st: "siri" } });
+  const dd = tw();
+  return `已存入 ${dd.getUTCMonth() + 1}/${dd.getUTCDate()} 現場紀錄${hit ? "，案件 " + hit.name + (guess ? "（沒聽到案名，先放最近施工中的案件）" : "") : ""}。打開 App 會自動整理。`;
+}
 
 // ---------- 工程日誌：每晚由 Claude 排程把「待整理」的語音回報拆成欄位 ----------
 const vh = (x: string) => { let h = 5381; for (let i = 0; i < x.length; i++) h = (h * 33 + x.charCodeAt(i)) | 0; return String(h); };
