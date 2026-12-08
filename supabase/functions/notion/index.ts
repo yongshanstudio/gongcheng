@@ -233,6 +233,14 @@ function parseDate(t: string): { d: string; rest: string } {
   }
   return { d: ymd(now), rest: t };
 }
+// 依任務文字判斷工種（與 App 的 guessW 相同規則）
+const WGUESS: [string, RegExp][] = [["拆除", /拆除|打牆|敲除|拆舊/], ["保護", /保護|鋪保護|防護/], ["泥作", /泥作|打底|粉光|填縫|玻璃磚|止水墩|砌磚|水泥|貼磚|抹平|泥水/], ["磁磚", /磁磚|地磚|壁磚|拋光石英/], ["水電", /水電|配管|配線|插座|開關|電線|配電|給水|排水|弱電|網路線|迴路/], ["空調", /冷氣|空調|吊隱|分離式|室外機|冷媒/], ["木作", /木作|天花|封板|角材|夾板|隔間|木皮|門框|線板/], ["系統櫃", /系統櫃|系統板|衣櫃|鞋櫃|收納櫃/], ["廚具", /廚具|檯面|流理台|抽油煙|爐具|廚房櫃/], ["油漆", /油漆|批土|補土|上漆|噴漆|乳膠漆|塗料|面漆/], ["燈具", /燈具|嵌燈|筒燈|吊燈|燈條|軌道燈|燈/], ["衛浴", /衛浴|馬桶|面盆|浴櫃|龍頭|淋浴|浴缸|乾濕分離/], ["玻璃", /玻璃|鏡子|淋浴拉門/], ["鋁窗", /鋁窗|氣密窗|窗框|紗窗/], ["大門", /大門|玄關門|防盜門/], ["地板", /地板|超耐磨|SPC|木地板/], ["鐵工", /鐵工|鐵件|欄杆|鐵窗/], ["清潔", /清潔|細清|粗清/], ["驗收", /驗收|點交|交屋/], ["設計", /設計|丈量|圖面|3D|提案|報價/]];
+function guessW(t: string) {
+  const t2 = t.replace(/玻璃磚/g, "");
+  for (const [w] of WGUESS) if (t2.includes(w)) return w;
+  const h = WGUESS.find(([w, re]) => re.test(t) && !(w === "玻璃" && /玻璃磚/.test(t)) && !(w === "燈具" && /燈箱/.test(t)));
+  return h ? h[0] : "";
+}
 function dbKey() {
   try { const j = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); const v = Object.values(j)[0]; if (v) return String(v); } catch (_) { /* */ }
   return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -262,7 +270,7 @@ async function siri(text: string) {
   if (used) name = flat(name).replace(used, "");
   name = name.replace(/^[\s,，。、的要去把幫我提醒]+|[\s,，。、]+$/g, "").replace(/\s+/g, " ").trim() || text;
   const id = Date.now();
-  const t: Record<string, unknown> = { id, c: hit ? hit.id : 0, n: name, w: "", s: d, e: d, st: "todo", sub: [] };
+  const t: Record<string, unknown> = { id, c: hit ? hit.id : 0, n: name, w: guessW(name), s: d, e: d, st: "todo", sub: [] };
   // 同步建立 Notion 行事曆頁面
   try {
     TOKEN = Deno.env.get("NOTION_TOKEN") || "";
