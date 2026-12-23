@@ -41,8 +41,8 @@ const mcp={async callTool(srv,tool,input){const {data}=await sb.auth.getSession(
   if(!j.ok)throw{code:j.code,message:j.message};return{payload:j.payload}}};
 /* ---------- 產品照片：Supabase 雲端程式 photo（搜尋候選照片、代為下載圖片） ---------- */
 window.PHOTOFN=async(body)=>{const {data}=await sb.auth.getSession();if(!data.session)throw new Error('請重新登入');
-  let r;try{r=await fetch(SB_URL+'/functions/v1/photo',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+data.session.access_token},body:JSON.stringify(body)})}catch(x){throw new Error('連不到照片搜尋服務')}
-  if(r.status===404)throw new Error('照片搜尋雲端程式（photo）尚未部署');
+  let r;try{r=await fetch(SB_URL+'/functions/v1/clever-task',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+data.session.access_token},body:JSON.stringify(body)})}catch(x){throw new Error('連不到照片搜尋服務')}
+  if(r.status===404)throw new Error('照片搜尋雲端程式（photo / clever-task）尚未部署');
   const ct=r.headers.get('content-type')||'';
   if(body.action==='img'&&r.ok&&ct.startsWith('image/'))return await r.blob();
   let j=null;try{j=await r.json()}catch(x){}
