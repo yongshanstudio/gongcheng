@@ -546,20 +546,18 @@ table{width:100%;border-collapse:collapse;font-size:11.5px}td{border-bottom:1px 
 .qr{width:120px;text-align:center;font-size:10.5px}.qr svg{width:100px;height:100px;display:block;margin:6px auto 8px}.qr small{display:block;color:#999;font-size:8px;margin-top:2px}
 ol.cp{list-style:none;margin:0;padding:0;font-size:11.5px}.cp li{padding:5px 0;display:flex;gap:14px}.cp b{color:#8a7f6a;font-weight:300;font-size:10px;padding-top:1px}
 .sv{background:#f1eee8;padding:11px 14px;margin-top:20px;font-size:11.5px}.sv b{font-weight:400}
-.cv{display:flex;flex-direction:column;padding:0;color:#2a2a2a}.cv .ctop{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.24em;padding:14mm 18mm 0 26mm;position:relative;z-index:2}
-.cv .vt{position:absolute;left:11mm;top:50%;transform:translate(-50%,-50%) rotate(-90deg);font-size:8px;letter-spacing:.5em;color:#a99878;white-space:nowrap;z-index:2}
-.cv .cbody{position:relative;z-index:2;padding:0 18mm 0 26mm}.cv .bar{width:40px;height:2px;background:#a99878;margin-bottom:18px}
-.cv h1{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:500;font-size:50px;line-height:1.2;letter-spacing:.04em;margin:10px 0 12px}
-.cv .t2{font-size:17px;letter-spacing:.42em;color:#7a6b52}.cv .t3{font-size:8.5px;letter-spacing:.28em;color:#a99878}
-.cv .cfoot{margin-top:auto;position:relative;z-index:2;background:#2b2a28;color:#e9e4da;padding:9mm 18mm 11mm 26mm}
-.cmeta{display:flex;flex-wrap:wrap;gap:6px 34px;font-size:12.5px;padding-bottom:12px;border-bottom:1px solid #55524c}.cmeta small{display:block;font-size:8.5px;letter-spacing:.16em;color:#a99878;margin-bottom:2px}
-.crooms{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:11px;padding:11px 0;border-bottom:1px solid #55524c;color:#cfc8ba}.crooms b{font-weight:300;color:#a99878;font-size:9px;margin-right:5px}
-.cv .nt{font-size:10px;color:#a8a296;line-height:1.9;padding-top:10px}
-.cvl{background:#f3efe8}.cvl .art{position:absolute;right:-10mm;top:26mm;width:122mm;color:#c9bca3;opacity:.9;z-index:1}.cvl .cbody{margin-top:auto;padding-bottom:14mm}.cvl .cfoot{margin-top:0}.cvl .cbody:after{content:"";display:block}
-.cvp{background:#f3efe8}.cvp .cimg{height:168mm;overflow:hidden;margin-top:-1px}.cvp .cimg img{width:100%;height:100%;object-fit:cover;display:block}.cvp .ctop{position:absolute;top:0;left:0;right:0;color:#fff;text-shadow:0 1px 6px #0006}.cvp .vt{color:#fff;top:75mm;text-shadow:0 1px 6px #0006}.cvp .cbody{margin:auto 0}.cvp h1{font-size:44px}
+.cv{display:flex;flex-direction:column;padding:0;color:#2a2a2a;background:#f3efe8}.cv .ctop{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.24em;padding:14mm 18mm 0;position:relative;z-index:2}
+.cv .vt{display:none}
+.cv .cbody{position:relative;z-index:2;text-align:center;margin:auto 0;padding:0 18mm}.cv .bar{width:40px;height:2px;background:#a99878;margin:0 auto 20px}
+.cv h1{font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:500;font-size:54px;line-height:1.2;letter-spacing:.08em;margin:12px 0 14px}
+.cv .t2{font-size:17px;letter-spacing:.5em;color:#7a6b52;padding-left:.5em}.cv .t3{font-size:8.5px;letter-spacing:.28em;color:#a99878}
+.cv .cnote{position:relative;z-index:2;text-align:center;font-size:9.5px;color:#9a917f;line-height:1.9;padding:0 30mm 14mm}
+.cvl .art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150mm;color:#d6cbb6;opacity:.55;z-index:1}
+.cvl .cbody{padding:14mm 18mm;background:radial-gradient(closest-side,#f3efe8 62%,#f3efe800)}
+.cvp .cimg{height:168mm;overflow:hidden;margin-top:-1px}.cvp .cimg img{width:100%;height:100%;object-fit:cover;display:block}.cvp .ctop{position:absolute;top:0;left:0;right:0;color:#fff;text-shadow:0 1px 6px #0006}.cvp h1{font-size:46px}
 .tg{margin-bottom:16px}.tr{font-size:15px;font-weight:400;padding:6px 0;border-bottom:1px solid #222}.tr small{color:#8a7f6a;letter-spacing:.06em;font-weight:300;margin-left:8px}.ti{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0 6px 28px;border-bottom:1px solid #eee}.ti em{color:#888;font-style:normal;margin-left:6px}
-@media print{body{background:#fff}.pg{margin:0;box-shadow:none}.cv,.cfoot{-webkit-print-color-adjust:exact;print-color-adjust:exact}}.cv{height:297mm}</style></head><body>
-<section class="pg cv ${cvi?'cvp':'cvl'}">${cvi?`<div class=cimg><img src="${cvi}"></div>`:arch}<div class=vt>HOME HANDBOOK</div><div class=ctop><span>HOME HANDBOOK</span><span>${dt}</span></div><div class=cbody><div class=bar></div><div class=t3>PRODUCT SPECIFICATIONS &amp; OPERATING GUIDE</div><h1>${e(c.name)}</h1><div class=t2>完工使用手冊</div></div><div class=cfoot>${meta.length?`<div class=cmeta>${meta.map(([a,b])=>`<div><small>${a}</small>${e(b)}</div>`).join('')}</div>`:''}${rooms.length?`<div class=crooms>${rooms.map((r,k)=>`<span><b>${pn(k+1)}</b>${e(r.n)}</span>`).join('')}</div>`:''}<div class=nt>${note}</div></div></section>
+@media print{body{background:#fff}.pg{margin:0;box-shadow:none}.cv{-webkit-print-color-adjust:exact;print-color-adjust:exact}}.cv{height:297mm}</style></head><body>
+<section class="pg cv ${cvi?'cvp':'cvl'}">${cvi?`<div class=cimg><img src="${cvi}"></div>`:arch}<div class=vt>HOME HANDBOOK</div><div class=ctop><span>HOME HANDBOOK</span><span>${dt}</span></div><div class=cbody><div class=bar></div><div class=t3>PRODUCT SPECIFICATIONS &amp; OPERATING GUIDE</div><h1>${e(c.name)}</h1><div class=t2>完工使用手冊</div></div><div class=cnote>${note}</div></section>
 <section class=pg>${hd('CONTENTS','')}<h1 style="margin-bottom:22px">目錄</h1>${toc||'<span>尚未填寫設備</span>'}${ft(2)}</section>${pages}</body></html>`}
 async function HBG(){const c=S.cases.find(x=>x.id==hc),o=document.createElement('div');o.className='hbo';o.innerHTML='<div class=bar style="margin:0"><button id=hbdl>⬇ 下載手冊（HTML，可用瀏覽器列印成PDF）</button><button class=x style="background:#fff" onclick="this.closest(\'.hbo\').remove()">關閉預覽</button></div><iframe></iframe>';document.body.appendChild(o);const html=await hbHTML(c);o.querySelector('iframe').srcdoc=html;o.querySelector('#hbdl').onclick=async()=>{const dl=window.claude?await window.claude.use('downloads'):null;if(!dl){warn('這裡無法下載，請在發佈後的頁面使用。');return}try{await dl.save({filename:c.name+'-完工使用手冊.html',data:html})}catch(x){}}}
 
