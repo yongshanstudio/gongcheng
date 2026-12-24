@@ -58,8 +58,7 @@ table{width:100%;border-collapse:collapse}
 .vtl{margin-top:8px}.vrow{display:grid;grid-template-columns:5.5em 1fr 1fr 1fr 1fr 7.5em 10.5em;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--l)}
 .vrow label i{display:none}.vrow input{width:100%}.vhd{font-size:12px;color:var(--m);border-top:0}.vsx{display:flex;gap:4px;align-items:center;white-space:nowrap}.vrow .vin{font-weight:600}
 @media(max-width:700px){.vhd{display:none}.vrow{grid-template-columns:1fr 1fr}.vrow .vin{grid-column:1/-1}.vrow label i{display:block;font-style:normal;font-size:12px;color:var(--m)}.vsx{grid-column:span 1}.vsn{margin-left:0;width:100%}}
-.vpi{background:var(--bg);border-radius:6px;padding:8px 10px;margin:6px 0}
-.vih{display:flex;gap:6px;align-items:center;margin-bottom:6px}.vih .vin{width:5.5em;font-weight:600}.vih .x{white-space:nowrap}.vpi .vg{grid-template-columns:1fr 1fr}.vpc>.vg{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.vps b{margin:0 2px}
+.vpc>.vg{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.vps b{margin:0 2px}
 .vpf{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px}
 th,td{text-align:left;padding:8px;border-top:1px solid var(--l);white-space:nowrap}tr[onclick]{cursor:pointer}tr[onclick]:hover{background:var(--bg)}
 .pb{height:8px;background:var(--l);border-radius:4px;margin:4px 0 10px}.pb i{display:block;height:100%;background:var(--a);border-radius:4px}
@@ -252,7 +251,7 @@ function board(){const L=S.tasks.filter(t=>t.c&&(!flt||t.c==flt));
 return `<div class=bar><select onchange="flt=this.value;R()"><option value="">全部案件</option>${copts(flt)}</select></div>
 <form class=bar onsubmit="A('tasks',event)"><select name=c>${copts()}</select><input name=n placeholder="任務名稱" required>${tsel('w','','onchange="TNF(this)"')}<input type=date name=s value=${T}><input type=date name=e value=${T}><button>新增任務</button></form>
 <div class=cols>${Object.keys(ST).map(s=>`<div class=col><h4 class=${s}>${ST[s]}（${L.filter(t=>t.st==s).length}）</h4>${L.filter(t=>t.st==s).map(t=>`<div class=cd><small>${e(cn(t.c))}</small><div>${e(t.n)}</div><small>${e(t.w)}　${t.s} ~ ${t.e}</small><div class=bar style="margin:8px 0 0"><select onchange="U('tasks',${t.id},'st',this.value)">${Object.keys(ST).map(x=>`<option value=${x} ${x==s?'selected':''}>${ST[x]}</option>`).join('')}</select><button class=x onclick="X('tasks',${t.id})">刪除</button></div></div>`).join('')}</div>`).join('')}</div>`}
-function cases(){if(cur){const c=S.cases.find(x=>x.id==cur),ts=S.tasks.filter(t=>t.c==cur),dn=ts.filter(t=>t.st=='done').length,pr=ts.length?Math.round(dn/ts.length*100):0,pp=c.contract?Math.round(c.paid/c.contract*100):0;
+function cases(){if(cur){const c=S.cases.find(x=>x.id==cur),ts=S.tasks.filter(t=>t.c==cur),dn=ts.filter(t=>t.st=='done').length,pp=c.contract?Math.round(c.paid/c.contract*100):0;
 return `<button class=x onclick="cur=null;R()">返回案件列表</button><div class=p style="margin-top:12px"><h3><span class=ed contenteditable="plaintext-only" title="點一下即可修改案名" onkeydown="EK(event)" onblur="CRN(${c.id},this)">${e(c.name)}</span> <small class=m style="font-weight:400">✏️ 點案名可修改</small></h3><div class=bar style="margin:6px 0 0"><label>業主 <input value="${e(c.owner)}" placeholder="填寫業主姓名" onchange="U('cases',${c.id},'owner',this.value.trim())"></label></div><div class=bar style="margin-top:10px"><label>狀態 <select onchange="U('cases',${c.id},'st',this.value)">${opts(['洽談','設計','施工','完工'],c.st)}</select></label><label>合約開工日 <input type=date value="${c.cs||''}" onchange="U('cases',${c.id},'cs',this.value)"></label><label>合約完工日 <input type=date value="${c.ce||''}" onchange="U('cases',${c.id},'ce',this.value)"></label><label>案件顏色 <input type=color value="${cc(c.id)}" onchange="U('cases',${c.id},'col',this.value)" style="width:44px;height:32px;padding:0"></label></div>
 ${c.cs&&c.ce&&c.ce>=c.cs?`<div class=m style="margin-bottom:8px">合約工期 ${dd(c.cs,c.ce)+1} 天，${c.ce>=T?'距合約完工還有 '+dd(T,c.ce)+' 天':'已超過合約完工日 '+dd(c.ce,T)+' 天'}</div>`:''}${progUI(c,ts,dn)}<details class=tg ${fin==c.id?'open':''} ontoggle="fin=this.open?${c.id}:null"><summary>財務與報價單 <small>合約金額、已收款、簽約報價單、廠商請款</small></summary><div class=tgb>
 <div class=bar><label>合約金額 <input type=number value=${c.contract} onchange="U('cases',${c.id},'contract',+this.value)"></label><label>已收款 <input type=number value=${c.paid} onchange="U('cases',${c.id},'paid',+this.value)"></label></div>
@@ -525,14 +524,13 @@ return `<div class=p><h3>追加工程</h3><div class=m style="margin-bottom:8px"
 const GRP=[['工程',['cal','day','vlog','plan','board','chk','mat']],['帳務',['dash','pay']],['案場',['cases','mtg','hb']],['經驗庫',['kb','prod']]],NM=Object.assign(Object.fromEntries(NAV),{pay:'廠商請款總表',mtg:'業主開會紀錄',prod:'常用商品'}),GL={};GRP.forEach(([g,ks])=>{GL[g]=ks[0]});
 const gof=v=>(GRP.find(([g,ks])=>ks.includes(v))||GRP[0])[0];
 function GV(k){V=k;cur=null;fin=null;R();window.scrollTo(0,0)}
-function vpTot(){let a=0;S.cases.forEach(c=>(c.vp||[]).forEach(x=>{const r=vsum(x);a+=Math.max(VN(x.t),r.a)-r.p}));return a}
 function hsum(){if(V!='cal')return '';const h=new Date().getHours(),gr=h<5?'夜深了':h<11?'早安':h<14?'午安':h<18?'午安':'晚安',d=new Date(T+'T00:00:00Z'),dow=d.getUTCDay(),we=shd(T,(7-dow)%7);
 const td=S.tasks.filter(t=>t.st!='done'&&t.s<=T&&t.e>=T),od=S.tasks.filter(t=>t.c&&t.st!='done'&&t.e<T),ws=[...new Set(S.tasks.filter(t=>t.c&&t.s>=T&&t.s<=we&&t.st!='done').map(t=>t.w).filter(Boolean))];
 return `<div class=hg>${d.getUTCMonth()+1}月${d.getUTCDate()}日 星期${wd[dow]}<b>${gr}</b></div><div class=hk>
 <button onclick="GV('day')"><b>${td.length}</b>今天任務</button>
 <button class="${od.length?'al':''}" onclick="GV('dash')"><b>${od.length}</b>逾期任務</button>
 <button onclick="GV('plan')"><b>${ws.length}</b>本週進場工種<i>${ws.length?e(ws.join('、')):'—'}</i></button></div>`}
-const THM=['light','dark','auto'];function thm(v){try{v?localStorage.setItem('thm',v):0}catch(x){}const m=v||(()=>{try{return localStorage.getItem('thm')}catch(x){return null}})()||'auto';if(m=='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;const el=$('#thm');if(el)el.innerHTML=[['light','☀','淺色'],['dark','☾','深色'],['auto','A','跟隨系統']].map(([k,i,t])=>`<button class="${k==m?'on':''}" title="${t}" onclick="thm('${k}')">${i}</button>`).join('')}
+function thm(v){try{v?localStorage.setItem('thm',v):0}catch(x){}const m=v||(()=>{try{return localStorage.getItem('thm')}catch(x){return null}})()||'auto';if(m=='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=m;const el=$('#thm');if(el)el.innerHTML=[['light','☀','淺色'],['dark','☾','深色'],['auto','A','跟隨系統']].map(([k,i,t])=>`<button class="${k==m?'on':''}" title="${t}" onclick="thm('${k}')">${i}</button>`).join('')}
 function R(){if(!NM[V])V='cal';if(cur&&!S.cases.some(c=>c.id==cur))cur=null;const g=gof(V),ks=GRP.find(x=>x[0]==g)[1];const kp=KBP().length;$('#nav').innerHTML=GRP.map(([n,k2])=>`<button class="${n==g?'on':''}" onclick="GV('${k2.includes(GL[n])?GL[n]:k2[0]}')">${n}${n=='經驗庫'&&kp?` <span class=nbg>${kp}</span>`:''}</button>`).join('');
 $('#sub').innerHTML=ks.length>1?ks.map(k=>`<button class="${k==V?'on':''}" onclick="GV('${k}')">${NM[k]}</button>`).join(''):'';GL[g]=V;
 $('#co').textContent=S.co;$('#hsum').innerHTML=hsum();if(!$('#thm').innerHTML)thm();$('#main').innerHTML=({cal,plan,day,vlog,dash,board,cases,chk,mat,hb,kb,pay,mtg,prod})[V]();$('#main').classList.toggle('wide',V=='cal')}
@@ -586,7 +584,7 @@ const qrsvg=u=>{try{const q=qrcode(0,'M');q.addData(u);q.make();return q.createS
 async function hbHTML(c){const d=hbd(c.id),h=t=>e(t||'').replace(/\n/g,'<br>'),L=t=>(t||'').split('\n').map(x=>x.trim()).filter(Boolean),rooms=d.rooms.filter(r=>r.items.some(i=>i.n)),dt=T.slice(0,4)+'.'+T.slice(5,7);
 for(const r of rooms)for(const i of r.items){i.img='';if(i.ph){try{i.img=i.ph.startsWith('data:')?i.ph:await b2d(await (await fetch(ps(i.ph))).blob())}catch(x){}}}
 let cvi='';if(d.cv){try{cvi=d.cv.startsWith('data:')?d.cv:await b2d(await (await fetch(ps(d.cv))).blob())}catch(x){}}
-const di=c.di||{},nItems=rooms.reduce((t,r)=>t+r.items.filter(i=>i.n).length,0),meta=[['格局',di.rm],['室內坪數',di.pin?di.pin+(/坪/.test(di.pin)?'':' 坪'):''],['收錄設備',rooms.length+' 個空間・'+nItems+' 項'],['手冊日期',dt]].filter(x=>x[1]),note=d.gen?h(d.gen):'本手冊收錄本案使用之設備規格與官方使用說明書連結，請妥善保存。<br>掃描各頁 QR Code 即可開啟原廠說明書。';
+const di=c.di||{},note=d.gen?h(d.gen):'本手冊收錄本案使用之設備規格與官方使用說明書連結，請妥善保存。<br>掃描各頁 QR Code 即可開啟原廠說明書。';
 const arch=`<svg class=art viewBox="0 0 400 520" fill=none stroke=currentColor><g stroke-width=".8"><rect x="20" y="20" width="360" height="480"/><path d="M20 200H190V20M190 200V330H380M120 330V500M260 330V500M20 330H70"/><path d="M190 120a80 80 0 0 1 80 80M190 120V200" stroke-dasharray="3 3"/><path d="M70 330a50 50 0 0 1 50-50M70 330H120" stroke-dasharray="3 3"/><rect x="290" y="360" width="64" height="110" rx="2"/><circle cx="322" cy="415" r="22"/><rect x="40" y="40" width="120" height="60" rx="2"/><path d="M215 245h140M215 275h140"/></g><g stroke-width="1.4"><path d="M240 500V420a60 60 0 0 1 120 0v80"/></g></svg>`;
 let pg=3;const pn=n=>String(n).padStart(2,'0'),hd=(a,b)=>`<div class=hd><span>${a}</span><span>${b}</span></div>`,ft=n=>`<div class=ft><span>${e(c.name)}　完工使用手冊</span><span>${pn(n)}</span></div>`;
 const toc=rooms.map((r,k)=>`<div class=tg><div class=tr><b>${pn(k+1)}</b>　${e(r.n)} <small>${HBR[r.n]||''}</small></div>${r.items.filter(i=>i.n).map(i=>`<div class=ti><span>${e(i.n)}　<em>${e([i.b,i.m].filter(Boolean).join(' '))}</em></span><span>${pn(pg++)}</span></div>`).join('')}</div>`).join('');
@@ -626,7 +624,7 @@ async function HBG(){try{await LIB('vendor/qrcode-1.4.4.js')}catch(x){warn('QR C
 
 /* ---- Notion 行事曆雙向同步 ---- */
 const NDS='0426695c-9862-45d8-b2df-bd4a2c6e1b09',NVIEW='https://www.notion.so/4e3b2f86b5614535ba2aca5a6abdca28?v=3fe09bdfd37a818c8fcd000c3b6cba35',NCUT=D(-30);
-let MC=null,NEV=[],NS={on:0,busy:0,t:'',err:'',at:0,ready:0},nqT=null,npT=null;
+let MC=null,NEV=[],NS={on:0,busy:0,t:'',err:'',at:0,ready:0},nqT=null;
 const nst=s=>s=='done'?'完成':s=='todo'?'未開始':'進行中',ast=(n,o)=>n=='完成'?'done':n=='未開始'?'todo':(o=='stuck'?'stuck':'doing'),
 nname=t=>t.n+(cn(t.c)?'｜'+cn(t.c):''),nh=t=>JSON.stringify([nname(t),t.s,t.e,nst(t.st)]),
 npid=u=>{const p=String(u||'').split(/[?#]/)[0],m=p.match(/([0-9a-f]{32})$/)||p.replace(/-/g,'').match(/([0-9a-f]{32})$/);return m?m[1]:''},
