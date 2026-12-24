@@ -17,14 +17,25 @@ const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const HDR = { "User-Agent": UA, "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8" };
 
+// 只允許公開網站：擋內部網路位址、非標準埠，轉址後也會再檢查一次
+const PRIV = /^(localhost|0\.|10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[)|\.(internal|local|localhost)$|(^|\.)supabase\.(co|in)$/i;
+function safeUrl(u: string, base?: string) {
+  let x: URL;
+  try { x = new URL(u, base); } catch (_) { throw new Error("網址格式不正確"); }
+  if (!/^https?:$/.test(x.protocol) || (x.port && !["80", "443"].includes(x.port)) || PRIV.test(x.hostname) || !x.hostname.includes(".")) throw new Error("不允許的網址");
+  return x;
+}
 async function get(url: string, ms = 8000, extra: Record<string, string> = {}) {
-  const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), ms);
-  try {
-    return await fetch(url, { headers: { ...HDR, ...extra }, redirect: "follow", signal: ac.signal });
-  } finally {
-    clearTimeout(t);
+  let u = safeUrl(url);
+  const signal = AbortSignal.timeout(ms); // 含下載內容的時間
+  for (let i = 0; i < 6; i++) {
+    const r = await fetch(u, { headers: { ...HDR, ...extra }, redirect: "manual", signal });
+    const to = r.status >= 300 && r.status < 400 ? r.headers.get("location") : null;
+    if (!to) return r;
+    await r.body?.cancel();
+    u = safeUrl(to, u.href);
   }
+  throw new Error("轉址次數過多");
 }
 async function html(url: string, ms = 8000) {
   try {
@@ -146,13 +157,11 @@ async function find(q: string, url: string, model: string) {
 
 // ---------- 代為下載圖片（避開廠商網站的跨網域限制） ----------
 async function img(u: string) {
-  if (!/^https?:\/\//.test(u)) throw new Error("網址格式不正確");
-  const h = new URL(u).hostname;
-  if (/^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(h) || /\.(internal|local)$/.test(h)) throw new Error("不允許的網址");
   const r = await get(u, 12000, { Accept: "image/avif,image/webp,image/*,*/*;q=0.8", Referer: new URL(u).origin + "/" });
   const ct = r.headers.get("content-type") || "";
   if (!r.ok) throw new Error("對方網站回應 " + r.status);
   if (!/^image\//i.test(ct)) throw new Error("這個網址不是圖片");
+  if (Number(r.headers.get("content-length") || 0) > 12 * 1048576) throw new Error("圖片太大（超過 12MB）");
   const b = await r.arrayBuffer();
   if (b.byteLength > 12 * 1048576) throw new Error("圖片太大（超過 12MB）");
   return new Response(b, { headers: { ...CORS, "Content-Type": ct, "Cache-Control": "no-store" } });
