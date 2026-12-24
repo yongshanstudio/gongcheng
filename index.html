@@ -204,7 +204,8 @@ async function loadCloud(){const L=await db.all();S=EMP();prev={};idx=new Map();
   const o=recs();for(const k in o)if(idx.has(k))prev[k]=canon(o[k])}
 const b2d=b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function meter(){if(!AS)return;try{const r=(await AS.list()).usage;document.getElementById('meter').textContent='照片儲存：已用 '+(r.bytes/1048576).toFixed(1)+' / '+Math.round(r.maxBytes/1048576)+' MB，'+r.files+' / '+r.maxFiles+' 個檔案'}catch(x){}}
-async function EX(){if(!db){warn('資料還沒載入，無法備份。');return}const dl=await window.claude.use('downloads');try{await dl.save({filename:'工程管理備份-'+T+'.json',data:JSON.stringify(S)})}catch(x){}}
+const saveFile=async(filename,data)=>{try{await(await window.claude.use('downloads')).save({filename,data})}catch(x){}};
+function EX(){if(!db){warn('資料還沒載入，無法備份。');return}return saveFile('工程管理備份-'+T+'.json',JSON.stringify(S))}
 async function boot(){const mn=document.getElementById('main');mn.innerHTML='<div class=p>載入中…</div>';
 try{const c=window.claude;[db,AS]=await Promise.all([c.use('db'),c.use('assets')]);await loadCloud()}
 catch(x){console.warn('boot',x);db=null;mn.innerHTML='<div class=p><b>暫時連不上雲端</b><div class=m style="margin:6px 0 12px">你的資料還在雲端，沒有遺失。請確認網路後再試一次。</div><button class=pri onclick="boot()">重新連線</button></div>';return}
@@ -308,7 +309,7 @@ const logUI=(t,d)=>{const k=t.id+'|'+d,n=lg(t,d).n,ed=LE[k]||!n;return `<div sty
 function LNC(id,d){const el=document.getElementById('ln_'+id+'_'+d);if(!el)return;LG(id,d).n=el.value.trim();LE[id+'|'+d]=0;save();R()}
 function LG(id,d){const k=id+'|'+d;return S.logs[k]||(S.logs[k]={n:'',p:[]})}
 function LD(id,d,i){const x=LG(id,d).p.splice(i,1)[0];if(AS&&x&&!x.startsWith('data:'))AS.delete(x).catch(()=>{});save();R();meter()}
-function LP(id,d,inp){Promise.all([...inp.files].map(f=>new Promise(r=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(r,'image/jpeg',.7)};i.onerror=()=>r(null);i.src=u}))).then(async a=>{for(const b of a.filter(Boolean)){try{LG(id,d).p.push(AS?(await AS.upload(b)).id:await b2d(b))}catch(x){warn('照片上傳失敗，請稍後再試。')}}save();R();meter()})}
+function LP(id,d,inp){Promise.all([...inp.files].map(f=>new Promise(r=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(r,'image/jpeg',.7)};i.onerror=()=>r(null);i.src=u}))).then(async a=>{for(const b of a.filter(Boolean)){try{LG(id,d).p.push((await AS.upload(b)).id)}catch(x){warn('照片上傳失敗，請稍後再試。')}}save();R();meter()})}
 function PV(src){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:9';o.onclick=()=>o.remove();o.innerHTML='<img src="'+src+'" style="max-width:95%;max-height:95%">';document.body.append(o)}
 const BC=['#1d6f7a','#c58a1b','#8a5fb0','#3f7d58','#b8432f','#2f6fb0'],bra=id=>S.branches.find(b=>b.id==id),left=b=>b.items.filter(i=>!i.done).length;
 function BA(ev,c){ev.preventDefault();S.branches.push({id:uid(),c,n:new FormData(ev.target).get('n'),items:[]});save();R()}
@@ -562,8 +563,8 @@ function HU(r,i,f,v){hit(r,i)[f]=v.trim();save()}
 function HPD(r,i){hit(r,i).ph='';save();R()}
 // 產品照片：壓縮成最長邊 1000px 的 JPEG（白底，透明背景的去背圖不會變黑）再存起來
 const hbJpg=(f,mx=1000)=>new Promise((ok,no)=>{const im=new Image,u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);if(c.width<80||c.height<80)return no(new Error('圖片太小'));c.toBlob(b=>b?ok(b):no(new Error('壓縮失敗')),'image/jpeg',.8)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('無法讀取這張圖片'))};im.src=u});
-async function hbPut(it,f){const b=await hbJpg(f);it.ph=AS?(await AS.upload(b)).id:await b2d(b)}
-function HCV(inp){const f=inp.files[0];if(!f)return;hbJpg(f,2000).then(async b=>{hbd(hc).cv=AS?(await AS.upload(b)).id:await b2d(b);save();R();meter()}).catch(()=>warn('封面照片上傳失敗，請稍後再試。'))}
+async function hbPut(it,f){const b=await hbJpg(f);it.ph=(await AS.upload(b)).id}
+function HCV(inp){const f=inp.files[0];if(!f)return;hbJpg(f,2000).then(async b=>{hbd(hc).cv=(await AS.upload(b)).id;save();R();meter()}).catch(()=>warn('封面照片上傳失敗，請稍後再試。'))}
 function HP(r,i,inp){const f=inp.files[0];if(!f)return;hbPut(hit(r,i),f).then(()=>{save();R();meter()}).catch(x=>warn(/讀取|太小/.test(x.message)?x.message+'。':'照片上傳失敗，請稍後再試。'))}
 // 自動抓照片：雲端程式 photo 依產品頁／品牌＋型號找候選圖
 const PF={},HO={};let HBA='';
@@ -620,7 +621,7 @@ ol.cp{list-style:none;margin:0;padding:0;font-size:11.5px}.cp li{padding:5px 0;d
 @media print{body{background:#fff}.pg{margin:0;box-shadow:none}.cv{-webkit-print-color-adjust:exact;print-color-adjust:exact}}.cv{height:297mm}</style></head><body>
 <section class="pg cv ${cvi?'cvp':'cvl'}">${cvi?`<div class=cimg><img src="${cvi}"></div>`:arch}<div class=vt>HOME HANDBOOK</div><div class=ctop><span>HOME HANDBOOK</span><span>${dt}</span></div><div class=cbody><div class=bar></div><div class=t3>PRODUCT SPECIFICATIONS &amp; OPERATING GUIDE</div><h1>${e(c.name)}</h1><div class=t2>完工使用手冊</div></div><div class=cnote>${note}</div></section>
 <section class=pg>${hd('CONTENTS','')}<h1 style="margin-bottom:22px">目錄</h1>${toc||'<span>尚未填寫設備</span>'}${ft(2)}</section>${pages}</body></html>`}
-async function HBG(){try{await LIB('vendor/qrcode-1.4.4.js')}catch(x){warn('QR Code 元件載入失敗，請檢查網路後再試。');return}const c=S.cases.find(x=>x.id==hc),o=document.createElement('div');o.className='hbo';o.innerHTML='<div class=bar style="margin:0"><button id=hbdl>⬇ 下載手冊（HTML，可用瀏覽器列印成PDF）</button><button class=x style="background:#fff" onclick="this.closest(\'.hbo\').remove()">關閉預覽</button></div><iframe></iframe>';document.body.appendChild(o);const html=await hbHTML(c);o.querySelector('iframe').srcdoc=html;o.querySelector('#hbdl').onclick=async()=>{const dl=window.claude?await window.claude.use('downloads'):null;if(!dl){warn('這裡無法下載，請在發佈後的頁面使用。');return}try{await dl.save({filename:c.name+'-完工使用手冊.html',data:html})}catch(x){}}}
+async function HBG(){try{await LIB('vendor/qrcode-1.4.4.js')}catch(x){warn('QR Code 元件載入失敗，請檢查網路後再試。');return}const c=S.cases.find(x=>x.id==hc),o=document.createElement('div');o.className='hbo';o.innerHTML='<div class=bar style="margin:0"><button id=hbdl>⬇ 下載手冊（HTML，可用瀏覽器列印成PDF）</button><button class=x style="background:#fff" onclick="this.closest(\'.hbo\').remove()">關閉預覽</button></div><iframe></iframe>';document.body.appendChild(o);const html=await hbHTML(c);o.querySelector('iframe').srcdoc=html;o.querySelector('#hbdl').onclick=()=>saveFile(c.name+'-完工使用手冊.html',html)}
 
 /* ---- Notion 行事曆雙向同步 ---- */
 const NDS='0426695c-9862-45d8-b2df-bd4a2c6e1b09',NVIEW='https://www.notion.so/4e3b2f86b5614535ba2aca5a6abdca28?v=3fe09bdfd37a818c8fcd000c3b6cba35',NCUT=D(-30);
@@ -864,7 +865,7 @@ ${KBF&&!KBF.tid?`<div class=p id=kbnew style="border:1px dashed var(--a)"><b>新
 
 ${Object.keys(g).sort().map(w=>`<details class="p kbg" ${kbo[w]||kbq||kbw||Object.keys(g).length==1||(kbe&&g[w].some(k=>k.id==kbe))?'open':''} data-w="${e(w)}" ontoggle="kbo[this.dataset.w]=this.open"><summary><b>${e(w)}</b> <small class=m>${g[w].length} 則</small></summary>${g[w].map(k=>kbe==k.id?kbForm({...k,cancel:'kbe=null;R()'},`KBU(event,${k.id})`):`<div class=kbi><div class=cet><b>${e(k.t)}</b><span><button class=lk onclick="kbe=${k.id};R()">編輯</button><button class=lk onclick="KBD(${k.id})">✕</button></span></div><div style="margin:4px 0">${hlh(k.sol)}</div><small class=m>${k.k?'關鍵字：'+e(k.k)+'・':''}${k.src?'來源：'+e(k.src)+'・':''}${k.at||''}</small></div>`).join('')}</details>`).join('')||'<div class=p><span class=m>'+((S.kb||[]).length?'沒有符合的經驗':'還沒有任何經驗。可以在這裡新增，或在每日任務的當天備註按「⭐ 存成經驗」。')+'</span></div>'}`}
 async function KBX(){const by={};KBA0().forEach(k=>(by[k.w||'不分工種']=by[k.w||'不分工種']||[]).push(k));const md='# '+S.co+'　工法 SOP\n\n'+Object.keys(by).sort().map(w=>'## '+w+'\n\n'+by[w].map((k,i)=>`${i+1}. **${k.t}**\n   - 做法：${k.sol.replace(/==([\s\S]+?)==/g,'**$1**').replace(/\n/g,'；')}${k.src?'\n   - 來源：'+k.src:''}`).join('\n')).join('\n\n')+'\n';
-const dl=window.claude?await window.claude.use('downloads'):null;if(!dl){warn('這裡無法下載，請在發佈後的頁面使用。');return}try{await dl.save({filename:'工法SOP-'+T+'.md',data:md})}catch(x){}}
+return saveFile('工法SOP-'+T+'.md',md)}
 
 GATE().then(boot).catch(x=>{document.getElementById('main').innerHTML='<div class=p>連線失敗，請檢查網路後重新整理。</div>'});
 </script></body></html>
