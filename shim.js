@@ -64,25 +64,15 @@ window.claude={use:async n=>{if(n==='db')return db;if(n==='assets')return assets
 /* 簽名網址每 6 天更新一次（App 長時間開著時） */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&suAt&&Date.now()-suAt>6*864e5&&window.R){SIGNALL(window.GS&&GS(),1).then(()=>window.BR&&BR())}});
 
-/* ---------- 登入 + 首次匯入 ---------- */
+/* ---------- 登入 ---------- */
 const box=h=>{let o=document.getElementById('gate');if(!o){o=document.createElement('div');o.id='gate';document.body.appendChild(o)}o.innerHTML='<div class=gbox>'+h+'</div>';return o};
 const css=document.createElement('style');css.textContent='#gate{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}#gate .gbox{background:var(--c);border-radius:10px;padding:24px;width:100%;max-width:360px;box-shadow:0 4px 24px #0002}#gate h2{margin:0 0 4px;font-size:20px}#gate input{width:100%;padding:10px;margin:6px 0;border:1px solid var(--l);border-radius:6px;font:inherit;background:var(--c);color:var(--t)}#gate button{width:100%;padding:11px;margin-top:10px;border:0;border-radius:6px;background:var(--a);color:#fff;font:inherit;cursor:pointer}#gate .er{color:var(--bad);min-height:1.4em;font-size:14px}';document.head.appendChild(css);
 
 function login(){return new Promise(res=>{const o=box('<h2>永山工程</h2><div class=m style="margin-bottom:10px">請登入</div><form><input type=email name=e placeholder="Email" autocomplete=username required><input type=password name=p placeholder="密碼" autocomplete=current-password required><div class=er></div><button>登入</button></form>');
 o.querySelector('form').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,er=o.querySelector('.er');er.textContent='登入中…';const r=await sb.auth.signInWithPassword({email:f.e.value.trim(),password:f.p.value});if(r.error){er.textContent=/fetch|network|load failed/i.test(r.error.message||'')?'連不上網路，請稍後再試':'登入失敗：Email 或密碼不正確';return}o.remove();res()}})}
 
-const IMP='gc_has_data',seen=()=>{try{return localStorage.getItem(IMP)}catch(x){return 0}},mark=()=>{try{localStorage.setItem(IMP,'1')}catch(x){}};
-async function maybeImport(){if(seen())return;const r=await sb.from('docs').select('id',{count:'exact',head:true});if(r.error)return;if(r.count>0){mark();return}
-await new Promise(res=>{const o=box('<h2>匯入舊資料</h2><div class=m>第一次使用：請選擇 Claude 傳給你的「工程管理-搬家資料.zip」。</div><input type=file accept=".zip"><div class=er></div><button id=skip style="background:#888">略過，從空白開始</button>');
-o.querySelector('#skip').onclick=()=>{o.remove();res()};
-o.querySelector('input').onchange=async ev=>{const er=o.querySelector('.er');try{er.textContent='讀取中…';await LIB('vendor/jszip-3.10.1.js');const z=await JSZip.loadAsync(ev.target.files[0]),data=JSON.parse(await z.file('data.json').async('string'));
-const fs=Object.keys(z.files).filter(n=>n.startsWith('files/')&&!z.files[n].dir);let i=0;
-for(const n of fs){i++;er.textContent='上傳檔案 '+i+' / '+fs.length;const id=n.slice(6).replace(/\.[^.]+$/,''),ty=n.endsWith('.pdf')?'application/pdf':n.match(/\.png$/)?'image/png':'image/jpeg';const u=await sb.storage.from(BUCKET).upload(id,await z.file(n).async('blob'),{contentType:ty,upsert:true});if(u.error)throw u.error}
-for(let k=0;k<data.docs.length;k+=200){er.textContent='寫入資料 '+Math.min(k+200,data.docs.length)+' / '+data.docs.length;chk(await sb.from('docs').upsert(data.docs.slice(k,k+200).map(d=>({col:d.col,id:d.id,data:d.data}))))}
-o.remove();res()}catch(x){er.textContent='匯入失敗：'+(x.message||x)}}})}
-
 /* 用到才載入的函式庫 */
 const libs={};window.LIB=src=>libs[src]||(libs[src]=new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>{delete libs[src];no(new Error('元件載入失敗，請檢查網路'))};document.head.append(t)}));
-window.GATE=async()=>{const {data}=await sb.auth.getSession();if(!data.session)await login();await maybeImport()};
+window.GATE=async()=>{const {data}=await sb.auth.getSession();if(!data.session)await login()};
 window.LOGOUT=async()=>{if(window.UNSAVED&&UNSAVED()&&!confirm('還有修改沒存到雲端，確定要登出嗎？'))return;await sb.auth.signOut();location.reload()};
 })();
